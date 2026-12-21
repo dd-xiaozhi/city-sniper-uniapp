@@ -12,7 +12,7 @@ test('所有关卡实例 ID 唯一，镜内可达，身体与头部分开判定�
     tick(g,250)
     assert.equal(g.zoom,2.6)
     for(const t of g.targets){
-      tick(g,g.last+g.flash)
+      tick(g,g.last+g.reload)
       const {head,body,scale}=species[t.type]
       const aimAt=([x,y])=>drag(g,(g.x-t.x-x*t.dir*scale)*g.zoom,(g.y-t.y-y*scale*depth(t.y))*g.zoom)
       aimAt(body)
@@ -45,13 +45,13 @@ test('同类双目标、未开镜、重复射击、空枪和重开',()=>{
   shoot(g,100)
   shoot(g,101)
   assert.equal(g.shots,1)
-  shoot(g,g.last+g.flash)
+  shoot(g,g.last+g.reload)
   assert.equal(g.shots,2)
   assert.equal(g.falling,undefined)
   assert.equal(g.hits,1)
   assert.equal(g.left,1)
   g.x=80
-  shoot(g,g.last+g.flash)
+  shoot(g,g.last+g.reload)
   assert.equal(g.phase,'win')
   const fresh=start(0,0)
   assert.equal(fresh.shots,0)

@@ -75,7 +75,7 @@ test('双入口十关逐击核对 HUD 总数、各类数量和重复输入',()=>
       check(0)
       g.scope=true
       for(const [j,t] of g.targets.entries()){
-        tick(g,g.last+1000)
+        tick(g,g.last+g.reload)
         g.x=t.x
         g.y=t.y
         assert.equal(shoot(g,g.last,testHit),t,t.id)

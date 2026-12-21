@@ -1,6 +1,53 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,tick,useFocus,shoot,focusRule} from '../game/model.js'
+import {start,tick,useFocus,shoot,drag,focusRule} from '../game/model.js'
+import {settle,loadProgress} from '../game/progress.js'
+
+test('命中、空枪、花箱均需上弹 1200ms，凝时不影响闭锁，拖动可继续',()=>{
+  for(const [x,y,msg] of [[-115,-65,/命中/],[0,0,/未命中/],[100,-50,/花箱/]]){
+    const g=start(0,0)
+    g.scope=true
+    g.x=x;g.y=y
+    shoot(g,0)
+    assert.match(g.notice,msg)
+    tick(g,900)
+    assert.equal(g.flash,0)
+    drag(g,26,26)
+    assert.deepEqual([g.x,g.y],[x-10,y-10])
+    shoot(g,1199)
+    assert.equal(g.shots,1)
+    tick(g,1200)
+    assert.equal(g.shots,1)
+    shoot(g,1200)
+    assert.equal(g.shots,2)
+  }
+  const g=start(1,0)
+  useFocus(g)
+  g.scope=true
+  shoot(g,0)
+  tick(g,1199)
+  assert.equal(g.reload,1)
+  shoot(g,1200)
+  assert.equal(g.shots,2)
+})
+
+test('末击即时结算一次，880ms 后结束反馈，闭锁不拖延胜利',()=>{
+  const g=start(0,0),p=loadProgress()
+  let writes=0
+  const store={write(){writes++}}
+  g.scope=true
+  for(const t of g.targets){
+    g.x=t.x;g.y=t.y
+    shoot(g,g.shots*1200)
+    settle(g,p,store)
+  }
+  assert.deepEqual([g.phase,g.flash,g.reload,writes],['win',880,1200,1])
+  tick(g,3280)
+  assert.deepEqual([g.flash,g.celebrate],[0,2600])
+  shoot(g,3600)
+  settle(g,p,store)
+  assert.deepEqual([g.shots,g.reload,writes],[3,0,1])
+})
 
 test('凝时只减慢巡逻，关卡、开镜与道具时间正常流逝',()=>{
   const g=start(1,0)

@@ -27,6 +27,7 @@ export const depth=y=>1+y/345
 export const covers = [[-183,117,65,32],[95,-58,62,24],[310,125,55,32],[-148,-59,61,17]]
 export const clamp = (v,l,h) => Math.min(h,Math.max(l,v))
 export const focusRule={duration:4000,speed:.2}
+export const reloadMs=1200
 export function hasPatrol(g){
   return g.targets.some(t=>!t.down&&t.radius)
 }
@@ -44,7 +45,7 @@ export function start(index=0,now=Date.now()) {
   })
   return {index,targets,left:targets.length,phase:'play',ms:level.seconds*1000,last:now,
     x:0,y:0,scope:false,zoom:1,shots:0,hits:0,heads:0,flash:0,notice:'',hint:0,scans:1,intel:1,clue:0,
-    focusReady:true,focus:0,patrolMs:0}
+    focusReady:true,focus:0,patrolMs:0,reload:0}
 }
 // 仅由宿主确认完成的激励入口调用。保留本局的命中和关卡状态。
 export function revive(g){
@@ -61,12 +62,14 @@ export function tick(g,now) {
   const dt=Math.max(0,now-g.last)
   g.last=now
   if(g.phase==='win'||g.phase==='lose'){
+    if(g.phase==='win')g.reload=Math.max(0,g.reload-dt)
     if(g.celebrate)g.celebrate=Math.max(0,g.celebrate-Math.max(0,dt-g.flash))
     g.flash=Math.max(0,g.flash-dt)
   }
   if(g.phase!=='play') return
   // 仅减慢效果内的巡逻时间，跨过结束时刻的帧仍按剩余时长正常行走。
   const active=Math.min(dt,g.ms)
+  g.reload=Math.max(0,g.reload-active)
   const slow=Math.min(active,g.focus)
   g.patrolMs+=active-slow+slow*focusRule.speed
   g.focus-=slow
@@ -103,10 +106,11 @@ export function trace(g) {
 }
 export function shoot(g,now,hitTest=trace) {
   tick(g,now)
-  if(g.phase!=='play'||!g.scope||g.flash>0) return
+  if(g.phase!=='play'||!g.scope||g.reload) return
   const {t,head,msg}=hitTest(g)
   g.notice=msg
   g.shots++
+  g.reload=reloadMs
   g.flash=t?880:470
   g.falling=t
   if(t){

@@ -59,7 +59,7 @@ test('续命规则仅适用一次且保留命中进度，末击后烟花按时�
   const end=start(0,0)
   end.scope=true
   for(const t of end.targets){
-    tick(end,end.last+1000)
+    tick(end,end.last+end.reload)
     end.x=t.x;end.y=t.y
     shoot(end,end.last)
     assert.equal(Boolean(end.celebrate),end.left===0)

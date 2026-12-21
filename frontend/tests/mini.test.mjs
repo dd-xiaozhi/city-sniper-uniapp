@@ -35,6 +35,126 @@ function mini(t,storage=new Map(),createInnerAudioContext){
   return {host,node,labels,ready,tap,sdk}
 }
 
+test('锁内连点、跨闭锁长按不补射，后台冻结，恢复续播，重开和静音清除旧声',t=>{
+  let now=0,frame,gun
+  t.mock.method(globalThis,'setInterval',fn=>{frame=fn})
+  t.mock.method(Date,'now',()=>now)
+  const starts=[]
+  const {host,tap,ready,labels}=mini(t,new Map(),()=>({
+    currentTime:0,
+    play(){
+      if(!this.src.endsWith('rifle.mp3'))return
+      gun=this
+      this.paused=false
+      starts.push(this.currentTime)
+    },
+    pause(){this.paused=true},
+    stop(){this.paused=true;this.currentTime=0}
+  }))
+  ready()
+  const fire=()=>tap(334,716)
+  fire()
+  assert.deepEqual(starts,[])
+  tap(200,716)
+  fire()
+  assert.ok(labels.includes('上弹中'))
+  now=500
+  fire()
+  gun.currentTime=.5
+  host.hide()
+  assert.ok(gun.paused)
+  now+=5000
+  host.show()
+  tap(200,454)
+  assert.deepEqual(starts,[0,.5])
+  now+=699
+  fire()
+  host.down({touches:[{x:334,y:716}]})
+  labels.length=0
+  now++
+  frame()
+  assert.ok(labels.includes('射击'))
+  host.up({changedTouches:[{x:334,y:716}]})
+  assert.deepEqual(starts,[0,.5])
+  fire()
+  assert.deepEqual(starts,[0,.5,0])
+  gun.currentTime=.1
+  now+=100
+  tap(40,27)
+  tap(200,510)
+  assert.ok(gun.paused)
+  tap(200,716)
+  fire()
+  assert.deepEqual(starts,[0,.5,0,0])
+  tap(40,27)
+  tap(79,250)
+  tap(200,454)
+  now+=1200
+  labels.length=0
+  fire()
+  assert.ok(labels.includes('上弹中'))
+  assert.deepEqual(starts,[0,.5,0,0])
+})
+
+test('仅支持 pause 的播放器静音再开声不复活旧枪声，换关可立即射击，超时停止播放',t=>{
+  let now=0,frame
+  t.mock.method(globalThis,'setInterval',fn=>{frame=fn})
+  t.mock.method(Date,'now',()=>now)
+  const played=[]
+  const save={version:1,unlocked:1,best:[3,0],coins:125}
+  const storage=new Map([['city-sniper.v1',JSON.stringify(save)]])
+  const {ready,tap,labels}=mini(t,storage,()=>({
+    play(){this.currentTime=.2;this.paused=false;played.push(this)},
+    pause(){this.paused=true}
+  }))
+  const guns=()=>played.filter(p=>p.src.endsWith('rifle.mp3'))
+  ready()
+  tap(200,716)
+  tap(334,716)
+  now=200
+  for(let i=0;i<2;i++){
+    tap(40,27)
+    tap(79,250)
+    tap(200,454)
+  }
+  assert.equal(guns().length,1)
+  tap(40,27)
+  tap(200,566)
+  tap(200,306)
+  assert.ok(labels.includes(levels[0].name))
+  tap(200,716)
+  tap(334,716)
+  assert.equal(guns().length,2)
+  now+=299980
+  tap(334,716)
+  now+=20
+  frame()
+  assert.ok(labels.includes('时间耗尽'))
+  assert.equal(guns().length,3)
+  assert.ok(guns().at(-1).paused)
+})
+
+test('音频不可用时锁内按下跨闭锁松开不射击，边界按下无需等下一帧',t=>{
+  let now=0
+  t.mock.method(Date,'now',()=>now)
+  const {host,tap,ready,labels}=mini(t,new Map(),()=>{throw Error('no audio')})
+  ready()
+  tap(200,716)
+  tap(334,716)
+  now=1199
+  host.down({touches:[{x:334,y:716}]})
+  now++
+  labels.length=0
+  host.up({changedTouches:[{x:334,y:716}]})
+  assert.ok(!labels.includes('未命中'))
+  tap(334,716)
+  assert.ok(labels.includes('上弹中'))
+  labels.length=0
+  now+=1200
+  tap(334,716)
+  assert.ok(labels.includes('未命中'))
+})
+
 test('抖音包内音效先写入小程序私有路径，读写失败不影响游戏',t=>{
   const played=[],files=new Map()
   const {sdk,ready,tap,labels}=mini(t,new Map(),()=>({play(){played.push(this.src)}}))
@@ -90,7 +210,8 @@ test('抖音宿主模拟：画布、触摸拖动和开镜射击，通关存档�
   t.mock.method(globalThis,'setInterval',fn=>{frame=fn})
   t.mock.method(Date,'now',()=>now)
   const storage=new Map()
-  const {host,node,labels,ready,tap}=mini(t,storage)
+  const played=[]
+  const {host,node,labels,ready,tap}=mini(t,storage,()=>({play(){played.push(this.src)}}))
   ready()
   assert.deepEqual([node.width,node.height],[800,1600])
   assert.ok(labels.includes(levels[0].name))
@@ -105,11 +226,25 @@ test('抖音宿主模拟：画布、触摸拖动和开镜射击，通关存档�
     tap(200,716)
     now+=300
     tap(334,716)
+    if(storage.size){
+      assert.equal(JSON.parse([...storage.values()][0]).coins,125)
+      assert.ok(!labels.includes('任务完成'))
+      tap(334,716)
+      now+=879
+      frame()
+      assert.ok(!labels.includes('任务完成'))
+      now++
+      frame()
+      assert.ok(labels.includes('任务完成'))
+      break
+    }
     tap(200,716)
     now+=1000
     frame()
   }
   assert.equal(storage.size,1)
+  assert.equal(played.filter(s=>s.endsWith('rifle.mp3')).length,3)
+  assert.equal(played.filter(s=>s.endsWith('dog-down.mp3')).length,1)
   assert.equal(JSON.parse([...storage.values()][0]).unlocked,1)
   host.destroy()
   const next=mini(t,storage)

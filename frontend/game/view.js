@@ -1,4 +1,4 @@
-import {species,levels,depth,focusRule,hasPatrol} from './model.js'
+import {species,levels,depth,focusRule,hasPatrol,reloadMs} from './model.js'
 import {brushes} from './art.js'
 
 const navy='#10243b', mint='#66f4c5', yellow='#ffcf42'
@@ -119,7 +119,7 @@ export function createView(c,h,top,bottom,stage){
     gradient.addColorStop(0,'rgba(8,25,42,0)')
     gradient.addColorStop(1,'rgba(8,25,42,0.95)')
     rect(0,b-120,400,200+bottom,gradient)
-    let tip=g.scope?'拖动微调准星，点击射击':'拖动勘察，留意与街景同色的轮廓'
+    let tip=g.scope?(g.reload?'上弹中，仍可拖动瞄准':'拖动微调准星，点击射击'):'拖动勘察，留意与街景同色的轮廓'
     let clue=''
     if(g.hint>0||g.clue>0){
       const t=g.targets.find(t=>!t.down)
@@ -168,7 +168,13 @@ export function createView(c,h,top,bottom,stage){
     button('scope',200,b,150,84,yellow)
     cross(200,b-11,14,navy)
     label(g.scope?'退镜':'开镜',200,b+20,18,navy)
-    button('fire',334,b,92,74,g.scope?'#ed543a':navy)
+    button('fire',334,b,92,74,g.scope&&!g.reload?'#ed543a':navy)
+    if(g.reload){
+      label('上弹中',334,b-8,16,yellow)
+      rect(303,b+12,62,5,'#526275',2)
+      rect(303,b+12,62*(1-g.reload/reloadMs),5,yellow)
+      return
+    }
     c.save()
     c.translate(334,b-10)
     c.rotate(.6)
@@ -225,6 +231,7 @@ export function createView(c,h,top,bottom,stage){
     if(g.phase==='credits'){
       rect(24,mid-186,352,372,navy,24)
       label('声音来源',200,mid-150,22,mint)
+      label('栓动步枪 · 城市狙击项目原创合成',200,mid+112,13,mint)
       const lines=['狮子 · Info-farmer · 公有领域','Wikimedia Commons · TamilNadu178','东北豹 · Günter Tembrock','TSA:1634_Amurleopard_Rufreihe','澳洲野狗 · Rolf Heydecke','TSA:Canis_lupus_f_dingo_S_129_1_1','Tierstimmenarchiv · 剪辑与滤波','CC BY-SA 3.0 DE','creativecommons.org/licenses/by-sa/3.0/de/']
       lines.forEach((line,i)=>label(line,200,mid-111+i*25,13,i%2?'#bbd9e8':'white',500))
       return button('back',200,mid+140,240,44,yellow,'返回暂停页')
