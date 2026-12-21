@@ -14,8 +14,8 @@ node frontend/server.mjs
 
 ## 项目结构
 
-- [frontend](frontend/) 是 uni-app Vue 3 工程。使用 HBuilderX 打开这个子目录，编译 H5、抖音或微信小程序。
-- [backend](backend/) 是 Go 1.23 标准库演示服务。运行 `powershell -File backend/go-local.ps1 run .` 后可访问 [健康检查](http://127.0.0.1:8091/health)。HTTP 接口只读，进程内结算记录不持久化。
+- [frontend](frontend/README.md) 是 uni-app Vue 3 工程。使用 HBuilderX 打开这个子目录，[编译 H5、抖音或微信小程序](docs/douyin-build.md)。
+- [backend](backend/README.md) 是 Go 1.23 标准库演示服务。运行 `powershell -File backend/go-local.ps1 run .` 后可访问 [健康检查](http://127.0.0.1:8091/health)。[HTTP 接口](docs/architecture.md)只读，进程内结算记录不持久化。
 - [动物版说明](docs/animal-frontend.md) 包含玩法验收、截图、音效作者和许可。真实广告默认关闭。
 
 ## 回归测试

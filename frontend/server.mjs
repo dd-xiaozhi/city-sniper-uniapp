@@ -22,7 +22,7 @@ const server=createServer(async (req,res)=>{
   }catch{res.writeHead(404).end()}
 })
 server.on('error',err=>{
-  console.error(err.code==='EADDRINUSE'?'端口已占用，请指定其他端口，例如 node server.mjs '+(built?'--h5 ':'')+'8099':err.message)
+  console.error(err.code==='EADDRINUSE'?'端口已占用，请在仓库根目录指定其他端口，例如 node frontend/server.mjs '+(built?'--h5 ':'')+'8099':err.message)
   process.exitCode=1
 })
 server.listen(port,'127.0.0.1',()=>console.log('本机试玩 http://127.0.0.1:'+port+'/  按 Ctrl+C 停止'))

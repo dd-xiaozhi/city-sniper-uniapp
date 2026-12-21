@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 built = '--h5' in sys.argv
 base = 'http://127.0.0.1:8081/' if built else 'http://127.0.0.1:8080/'
-out = Path('output/playwright') / ('h5' if built else '') / 'acceptance'
+out = Path(__file__).resolve().parents[2] / 'output/playwright' / ('h5' if built else '') / 'acceptance'
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chrome.exe'), args=['--disable-background-networking'])

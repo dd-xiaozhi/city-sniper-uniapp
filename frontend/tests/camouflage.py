@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
 
-out = Path('output/playwright')
+out = Path(__file__).resolve().parents[2] / 'output/playwright'
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chrome.exe'), args=['--disable-background-networking'])

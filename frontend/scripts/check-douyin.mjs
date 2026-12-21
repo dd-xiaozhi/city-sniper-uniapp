@@ -7,7 +7,7 @@ const root=new URL('../',import.meta.url)
 const read=path=>readFileSync(new URL(path,root),'utf8')
 const json=path=>JSON.parse(read(path))
 const mode=process.argv[2]
-assert.ok(!mode||['dev','build'].includes(mode),'用法：node scripts/check-douyin.mjs [dev|build]')
+assert.ok(!mode||['dev','build'].includes(mode),'仓库根目录用法：node frontend/scripts/check-douyin.mjs [dev|build]')
 
 function checkSyntax(file,source){
   const check=spawnSync(process.execPath,['--input-type=module','--check'],{input:source,encoding:'utf8'})

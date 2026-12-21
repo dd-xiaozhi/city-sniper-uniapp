@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 
 const [target='mp-toutiao',mode='build']=process.argv.slice(2)
 if(!['mp-toutiao','h5','mp-weixin'].includes(target)||!['build','dev'].includes(mode)||mode==='dev'&&target==='h5'){
-  throw Error('用法：node scripts/compile-uni.mjs [mp-toutiao|mp-weixin|h5] [build|dev]，H5 仅支持 build')
+  throw Error('仓库根目录用法：node frontend/scripts/compile-uni.mjs [mp-toutiao|mp-weixin|h5] [build|dev]，H5 仅支持 build')
 }
 const root=fileURLToPath(new URL('../',import.meta.url))
 if(!process.env.HBUILDERX_HOME)throw Error('请将 HBUILDERX_HOME 指向包含 plugins 的 HBuilderX 目录')

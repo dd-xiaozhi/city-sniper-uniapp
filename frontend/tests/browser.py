@@ -5,7 +5,7 @@ import shutil
 import sys
 compiled='--h5' in sys.argv
 url='http://127.0.0.1:8081/#/pages/index/index' if compiled else 'http://127.0.0.1:8080/'
-root=Path.cwd()
+root=Path(__file__).resolve().parents[2]
 out=root/'output/playwright'
 if compiled:out=out/'h5'
 out.mkdir(parents=True,exist_ok=True)

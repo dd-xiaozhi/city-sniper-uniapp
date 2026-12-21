@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-out=Path('output/playwright')
+out=Path(__file__).resolve().parents[2] / 'output/playwright'
 compiled='--h5' in sys.argv
 url='http://127.0.0.1:8081/#/pages/lab/index' if compiled else 'http://127.0.0.1:8080/3d.html'
 if compiled:out=out/'h5'
