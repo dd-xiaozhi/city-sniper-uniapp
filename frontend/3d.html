@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>城市狙击 · WebGL 1 试验场</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;display:grid;place-items:center;height:100vh;height:100dvh;background:#0b1726;color:white}
+main{position:relative;width:min(100vw,60vh,480px);height:min(100vh,220vw,1056px);box-shadow:0 0 80px #030b15}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+a{color:#66f4c5}
+</style>
+<main><canvas id="city"></canvas><canvas id="street" aria-label="城市狙击 3D"></canvas></main>
+<section hidden><p></p><a href="./">打开原版</a></section>
+<script type="module">
+import {attach} from './platform/web.js'
+import {createStage} from './game3d/stage.js'
+try{
+  const city=document.querySelector('#city')
+  const game=attach(document.querySelector('#street'),createStage(city))
+  city.addEventListener('webglcontextlost',()=>{
+    game.destroy()
+    unavailable('图形上下文已丢失，请刷新或打开原版。')
+  })
+}catch(error){unavailable(error.message)}
+function unavailable(reason){
+  document.querySelector('main').hidden=true
+  document.querySelector('section').hidden=false
+  document.querySelector('p').textContent=reason
+}
+</script>
+</html>

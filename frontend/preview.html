@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>城市狙击 · 晴湾街区</title>
+<style>
+body{margin:0;display:grid;place-items:center;height:100vh;height:100dvh;background:#0b1726}
+canvas{width:min(100vw,60vh,480px);height:min(100vh,220vw,1056px);touch-action:none;box-shadow:0 0 80px #030b15}
+</style>
+<canvas aria-label="城市狙击"></canvas>
+<script type="module">
+import {attach} from './platform/web.js'
+try{attach(document.querySelector('canvas'))}
+catch(error){document.body.style.color='white';document.body.textContent=error.message}
+</script>
+</html>

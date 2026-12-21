@@ -1,0 +1,18 @@
+{
+  "pages":[{"path":"pages/index/index","style":{
+    "navigationStyle":"custom",
+    "disableScroll":true,
+    "pageOrientation":"portrait",
+    "mp-toutiao":{
+      "navigationStyle":"default",
+      "navigationBarTitleText":"城市狙击",
+      "navigationBarBackgroundColor":"#0b1726"
+    }
+  }},{"path":"pages/lab/index","style":{
+    "h5":{"navigationStyle":"custom"},
+    "navigationBarTitleText":"城市狙击 · 3D 试验场",
+    "navigationBarBackgroundColor":"#0b1726",
+    "disableScroll":true
+  }}],
+  "globalStyle":{"backgroundColor":"#0b1726","navigationBarTextStyle":"white"}
+}

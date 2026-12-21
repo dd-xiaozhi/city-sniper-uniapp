@@ -1,0 +1,15 @@
+/output/
+/log/
+/PROJECT_STATUS.md
+/docs/orca-conversation.md
+/docs/ad-acceptance.md
+/frontend/unpackage/
+node_modules/
+__pycache__/
+*.log
+.env
+.env.*
+/.idea/
+/.vscode/
+/.hbuilderx/
+/frontend/.hbuilderx/

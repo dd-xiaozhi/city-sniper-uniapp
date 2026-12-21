@@ -1,0 +1,16 @@
+{
+  "name":"城市狙击",
+  "appid":"",
+  "versionName":"0.1.0",
+  "versionCode":"100",
+  "vueVersion":"3",
+  "uniStatistics":{"enable":false},
+  "h5":{"title":"城市狙击"},
+  "mp-toutiao":{
+    "appid":"",
+    "projectname":"city-sniper-uniapp",
+    "usingComponents":true,
+    "setting":{"es6":true,"urlCheck":true}
+  },
+  "mp-weixin":{"appid":"","usingComponents":true}
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "index": 0,
+    "name": "晴湾街区",
+    "seconds": 300,
+    "count": 3,
+    "par": 90,
+    "accuracy": 0.65,
+    "reward": 50
+  },
+  {
+    "index": 1,
+    "name": "灯下踪影",
+    "seconds": 300,
+    "count": 7,
+    "par": 107,
+    "accuracy": 0.67,
+    "reward": 80
+  },
+  {
+    "index": 2,
+    "name": "港湾巡猎",
+    "seconds": 300,
+    "count": 8,
+    "par": 119,
+    "accuracy": 0.6900000000000001,
+    "reward": 100
+  },
+  {
+    "index": 3,
+    "name": "暮色追踪",
+    "seconds": 300,
+    "count": 9,
+    "par": 131,
+    "accuracy": 0.71,
+    "reward": 125
+  },
+  {
+    "index": 4,
+    "name": "犬群穿行",
+    "seconds": 300,
+    "count": 10,
+    "par": 143,
+    "accuracy": 0.73,
+    "reward": 150
+  },
+  {
+    "index": 5,
+    "name": "港口迷踪",
+    "seconds": 300,
+    "count": 11,
+    "par": 155,
+    "accuracy": 0.75,
+    "reward": 170
+  },
+  {
+    "index": 6,
+    "name": "午夜巡逻",
+    "seconds": 300,
+    "count": 12,
+    "par": 167,
+    "accuracy": 0.77,
+    "reward": 190
+  },
+  {
+    "index": 7,
+    "name": "斑影街巷",
+    "seconds": 300,
+    "count": 13,
+    "par": 179,
+    "accuracy": 0.79,
+    "reward": 210
+  },
+  {
+    "index": 8,
+    "name": "码头警报",
+    "seconds": 300,
+    "count": 14,
+    "par": 191,
+    "accuracy": 0.81,
+    "reward": 230
+  },
+  {
+    "index": 9,
+    "name": "终夜守望",
+    "seconds": 300,
+    "count": 15,
+    "par": 203,
+    "accuracy": 0.8300000000000001,
+    "reward": 260
+  }
+]
