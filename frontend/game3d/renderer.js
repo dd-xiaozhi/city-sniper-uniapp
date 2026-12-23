@@ -130,9 +130,12 @@ export function createRenderer(canvas){
     point(-1,1,1,sky,0)
     function box({x,y,z,w,h,d,color,camo,tone,t,slope=0,lean=0}){
       if(count+24>bytes.length/16)flush()
-      const rgb=camo?Math.round((11-tone*.57)*(1-t.blend)*25)*0x010101:parseInt(color.slice(1),16)
+      const support=t&&!t.down&&t.support
+      let rgb=camo?Math.round((11-tone*.57)*(1-t.blend)*25)*0x010101:parseInt(color.slice(1),16)
+      // 屋顶轮廓背后是晚霞。取天空中段的颜色，不随镜头俯仰和倍率变化。
+      if(support==='roof')rgb=((sky&0xfefefe)+(mist&0xfefefe))>>1
       for(const face of faces){
-        const light=face[4]
+        const light=support?Math.min(255,tone+(face[4]-201)*.12):face[4]
         for(let j=0;j<4;j++){
           const k=face[j]
           const dx=(k&1?w:-w)/2
@@ -146,8 +149,7 @@ export function createRenderer(canvas){
     flush()
     for(const item of boxes)if(item.camo)box(item)
     if(!count)return
-    // 先写入最近动物表面的深度，再只给该表面下的街景减去少量亮度。
-    // 即使头尾横跨店面、地砖和道路，也沿用原背景，倍率不参与混色。
+    // 其余九关保留原有减色流程。
     gl.uniform1i(camouflage,1)
     gl.colorMask(false,false,false,false)
     const indexCount=count/4*6

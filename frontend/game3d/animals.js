@@ -1,10 +1,10 @@
 import {species,gait} from '../game/model.js'
 import {worldPoint} from './camera.js'
 
-export function addTarget(boxes,t,{height,fall}){
+export function addTarget(boxes,t,{height,fall},surface,light){
   const [x,y,z]=worldPoint(t.x,t.y)
   const lion=t.type==='lion',dog=t.type==='dog'
-  const camo=!t.down&&t.blend>0
+  const camo=!t.support&&!t.down&&t.blend>0
   const size=species[t.type].meshScale*t.size
   const flat=t.support==='mural'||t.support==='lamp'
   const turned=t.support==='planter'
@@ -18,7 +18,7 @@ export function addTarget(boxes,t,{height,fall}){
       x:x+(turned?across:along),y:y-1+(t.elevation||0)/10+v*vertical,
       z:z+(turned?-along:across),
       w:(turned?d:w)*size,h:h*vertical,d:flat?.003:(turned?w:d)*size,
-      color,t,part,camo,tone
+      color:surface||color,t,part,camo,tone:surface?light+tone*5:tone
     })
   }
   function head(...args){block(...args,'head')}

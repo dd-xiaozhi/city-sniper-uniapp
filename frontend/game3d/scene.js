@@ -10,6 +10,8 @@ const districts=[
   ['#51556c','#918498','#8e7784','#477673','#696ca1','#b06c83','#517c96']
 ]
 let cachedLevel,city
+const paving='#deb084',gold='#ffcf64',mural='#efab66'
+const tileStart=-760,tileWidth=39
 export function scene(g){
   const level=levels[g.index]
   const palette=districts[level.scene]
@@ -26,20 +28,30 @@ export function scene(g){
   }
   for(const t of g.targets){
     if(t.down&&!(g.falling===t&&g.flash))continue
-    addTarget(boxes,t,pose(g,t))
+    let surface,light=238
+    if(t.support&&!t.down){
+      if(t.support==='awning')surface=level.layout.shops.find(([x,w])=>Math.abs(t.x-x)<w/2)[4]
+      else if(t.support==='lamp')surface=gold
+      else if(t.support==='mural')surface=mural
+      else surface=paving
+      // 店面朝向镜头，地面朝上。巡逻时接近接缝的区域稍暗。
+      if(surface!==paving)light=201
+      if(t.support==='street')light-=12*Math.cos((t.x-tileStart)*2*Math.PI/tileWidth)
+    }
+    addTarget(boxes,t,pose(g,t),surface,light)
   }
   return boxes
 }
 
 function buildMarket({shops,front,road,branch,trees,lamps}){
   const boxes=[]
-  const cream='#fff0cd',glass='#23445a',gold='#ffcf64',red='#d74939'
+  const cream='#fff0cd',glass='#23445a',red='#d74939'
   // 采用商街地面坐标，第三维为离地高度。路面装饰沿道路中心线倾斜。
   function box(x,y,h,w,d,height,color,part,slope=0){
     boxes.push({x:x/10,z:y/10-35,y:h/10,w:w/10,d:d/10,h:height/10,color,part,slope})
   }
-  box(0,-320,-5,2200,1340,10,'#deb084')
-  for(let x=-760;x<780;x+=39)box(x,100,.04,.6,412,.07,'#c99872','decor')
+  box(0,-320,-5,2200,1340,10,paving)
+  for(let x=tileStart;x<780;x+=tileWidth)box(x,100,.04,.6,412,.07,'#c99872','decor')
   for(let y=-89;y<320;y+=33)box(0,y,.1,1620,.6,.08,'#c99872','decor')
   box(branch,-371,.25,84,834,.5,'#46566b','decor')
   for(let y=-730;y<0;y+=47)box(branch,y,.7,2,24,.2,gold,'decor')
@@ -115,7 +127,7 @@ function buildMarket({shops,front,road,branch,trees,lamps}){
       box(u,front+22,57,span/12,2,9,j%2?cream:trim)
     }
     if(i===2){
-      box(x,front+.5,115,w-12,1,45,'#efab66')
+      box(x,front+.5,115,w-12,1,45,mural)
       for(let j=-3;j<=3;j++)box(x+j*27,front+1.2,115,13,.4,18,'#e9a25e')
     }
     if(i===3){

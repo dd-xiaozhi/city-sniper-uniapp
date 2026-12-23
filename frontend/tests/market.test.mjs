@@ -71,12 +71,11 @@ for(const gl of [false,true])test((gl?'WebGL':'Canvas')+' 衣物、皮肤、旧�
   assert.deepEqual(people(),fixed)
 })
 
-test('商街七只沿用原身份并用更深的伪装，其他关保持原尺寸',()=>{
-  const base=[.97,.96,.972,.96,.96,.96,.968]
+test('商街七只沿用原身份，不继承透明混色，其他关保持原尺寸与混色',()=>{
   const g=start(1,0)
   for(const [i,t] of g.targets.entries()){
-    assert.ok(t.blend>base[i]&&t.blend<1,t.id)
+    for(const key of ['blend','shadeRed','glintScale'])assert.ok(!(key in t),t.id+' '+key)
     assert.equal(t.id,'T2-'+(i+1))
   }
-  for(let i=0;i<10;i++)if(i!==1)assert.ok(start(i).targets.every(t=>t.size===1))
+  for(let i=0;i<10;i++)if(i!==1)assert.ok(start(i).targets.every(t=>t.size===1&&t.blend===.96+i*.0004))
 })

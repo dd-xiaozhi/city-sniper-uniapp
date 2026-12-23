@@ -8,7 +8,7 @@ export const species = {
 }
 for(const [typeId,s] of Object.entries(species)){
   s.typeId=typeId
-  s.initial={down:false,radius:0,period:s.period,blend:.96,size:1}
+  s.initial={down:false,radius:0,period:s.period,size:1}
   const src='/static/sfx/'+typeId+'-'
   s.sounds={idle:src+'idle.mp3',hit:src+'hit.mp3',down:src+'down.mp3'}
 }
@@ -48,7 +48,9 @@ export function start(index=0,now=Date.now()) {
   const offset=level.layout?0:Math.floor(Math.random()*3)
   const targets=level.targets.map(([id,type,x,y,dir=1,options],i)=>{
     const stance=options?.radius?'walk':options?.lamp?'rest':['stand','rest','sit'][(i+offset)%3]
-    return {id,type,x,y,dir,stance,origin:x,...species[type].initial,...options}
+    const t={id,type,x,y,dir,stance,origin:x,...species[type].initial,...options}
+    if(!t.support)t.blend??=.96
+    return t
   })
   return {index,layout:level.layout,targets,left:targets.length,phase:'play',ms:level.seconds*1000,last:now,
     x:0,y:0,scope:false,zoom:1,shots:0,hits:0,heads:0,flash:0,notice:'',hint:0,scans:1,intel:1,clue:0,

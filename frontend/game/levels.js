@@ -28,13 +28,13 @@ const market={
     [572,196,219,'#7795ad','#84384e','ATELIER']
   ],
   targets:[
-    ['T2-1','leopard',-328,-16,1,{support:'lamp',stance:'rest',lamp:true,blend:.9765,glintScale:2.3,elevation:14,place:'西街黄色灯箱'}],
-    ['T2-2','dog',250,108,1,{support:'street',stance:'walk',blend:.969,radius:48,period:12.5,elevation:0,place:'东街步道'}],
-    ['T2-3','lion',-201,-104,1,{support:'mural',stance:'curl',blend:.9784,shadeRed:32,elevation:97,place:'花市墙绘'}],
-    ['T2-4','leopard',96,-96,-1,{support:'awning',stance:'rest',blend:.969,elevation:65,place:'钟楼遮阳篷'}],
-    ['T2-5','dog',-414,146,1,{support:'planter',stance:'sit',blend:.969,elevation:0,place:'西侧花箱后'}],
-    ['T2-6','lion',trainer.x-23,trainer.y,-1,{support:'plaza',carrier:'palm',stance:'stand',size:.32,blend:.968,elevation:trainer.palm,place:'广场健身者掌心'}],
-    ['T2-7','leopard',382,-117,-1,{support:'roof',stance:'rest',blend:.976,elevation:183,place:'金禾屋顶'}]
+    ['T2-1','leopard',-328,-16,1,{support:'lamp',stance:'rest',lamp:true,elevation:14,place:'西街黄色灯箱'}],
+    ['T2-2','dog',250,108,1,{support:'street',stance:'walk',radius:48,period:12.5,elevation:0,place:'东街步道'}],
+    ['T2-3','lion',-201,-104,1,{support:'mural',stance:'curl',elevation:97,place:'花市墙绘'}],
+    ['T2-4','leopard',96,-96,-1,{support:'awning',stance:'rest',elevation:65,place:'钟楼遮阳篷'}],
+    ['T2-5','dog',-414,146,1,{support:'planter',stance:'sit',elevation:0,place:'西侧花箱后'}],
+    ['T2-6','lion',trainer.x-23,trainer.y,-1,{support:'plaza',carrier:'palm',stance:'stand',size:.32,elevation:trainer.palm,place:'广场健身者掌心'}],
+    ['T2-7','leopard',382,-117,-1,{support:'roof',stance:'rest',elevation:183,place:'金禾屋顶'}]
   ]
 }
 const spots=[

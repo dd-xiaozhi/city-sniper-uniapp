@@ -1,6 +1,25 @@
 import {species,covers,levels,depth,pose,aimY,footY,gait} from './model.js'
 import {marketProps} from './market.js'
 
+const lampGold='#f9c552',mural='#efab66',roof='#dbc59f',paving='#e4b884'
+const tileStart=-960,tileWidth=41
+
+// 与静态街景共用底色，巡逻经过砖缝时平滑变暗，前景车流和镜头不参与取色。
+function marketFur(layout,t){
+  let base=paving,light=0
+  if(t.support==='lamp')base=lampGold
+  if(t.support==='mural')base=mural
+  if(t.support==='roof')base=roof
+  if(t.support==='awning')base=layout.shops.find(([x,w])=>Math.abs(t.x-x)<w/2)[4]
+  if(t.support==='street')light=-Math.round(5*Math.cos((t.x-tileStart)*2*Math.PI/tileWidth))
+  const rgb=parseInt(base.slice(1),16)
+  function tone(delta){
+    const shift=delta+light
+    return 'rgb('+[(rgb>>16)+shift,((rgb>>8)&255)+shift,(rgb&255)+shift]+')'
+  }
+  return {body:tone(-6),shade:tone(-16),pattern:tone(-23),highlight:tone(10),eye:tone(-39)}
+}
+
 export function brushes(c) {
   function rect(x,y,w,h,color,r=0){
     c.fillStyle=color
@@ -34,18 +53,19 @@ export function brushes(c) {
     c.fillText(str,x,y)
   }
   const ink='#302533'
-  function animal(type,x,y,dir=1,scale=1,blend=0,stride=0,stance='stand',lift=0,{shadeRed=0,glintScale=1.45}={}){
-    // 所有部位直接叠在当前背景上，保留路面纹理和阴影。倍率不参与着色。
+  function animal(type,x,y,dir=1,scale=1,blend=0,stride=0,stance='stand',lift=0,fur){
     const lion=type==='lion',cat=type==='leopard'
-    const dark='rgba('+shadeRed+',0,0,'+(1-blend)+')'
-    const glint='rgba(255,255,255,'+((1-blend)*glintScale)+')'
+    const hidden=fur||blend
+    const dark=fur?.shade||'rgba(0,0,0,'+(1-blend)+')'
+    const glint=fur?.highlight||'rgba(255,255,255,'+((1-blend)*1.45)+')'
     const k=species[type].scale
-    const color=blend?dark:species[type].color
-    const ink=blend?glint:'#302533'
+    const color=fur?.body||(blend?dark:species[type].color)
+    const ink=fur?.pattern||(blend?glint:'#302533')
+    const eye=fur?.eye||ink
     c.save()
     c.translate(x,y)
     c.scale(dir*scale*k,scale*k)
-    const shade=blend?dark:lion?'#bc5e20':cat?'#b87623':'#613b37'
+    const shade=hidden?dark:lion?'#bc5e20':cat?'#b87623':'#613b37'
     if(stance==='curl'){
       rect(-18,-10,24,19,color,9)
       poly(shade,-13,-6,-18,1,-18,6,-7,9,1,7,-7,3)
@@ -53,11 +73,11 @@ export function brushes(c) {
       dot(-22,3,2,ink)
       dot(5,1,9,shade)
       for(const u of [1,9])dot(u,-6,2.5,color)
-      rect(-1,-4,12,11,blend?glint:'#f9bc49',5)
-      rect(-3,3,9,4,blend?glint:'#fff2ba',2)
-      rect(1,0,4,1,ink)
-      rect(8,0,3,1,ink)
-      dot(2,4,1.4,ink)
+      rect(-1,-4,12,11,hidden?glint:'#f9bc49',5)
+      rect(-3,3,9,4,hidden?glint:'#fff2ba',2)
+      rect(1,0,4,1,eye)
+      rect(8,0,3,1,eye)
+      dot(2,4,1.4,eye)
       c.restore()
       return
     }
@@ -71,7 +91,7 @@ export function brushes(c) {
       poly(shade,3,6,9,6,6+stride,17-near,1+stride,17-near)
       poly(color,-15,3,-25,-3,-29,cat?-14:-9,-25,cat?-15:-10,-22,-6,-13,-2)
       if(cat)poly(color,-29,-13,-35,-13,-38,-18,-34,-20,-32,-17,-26,-15)
-      if(lion||cat)dot(cat?-36:-27,cat?-19:-10,blend?2:3,blend?color:ink)
+      if(lion||cat)dot(cat?-36:-27,cat?-19:-10,hidden?2:3,hidden?color:ink)
     }
     rect(-19,-6,34,16,color,7)
     if(rest){
@@ -86,7 +106,7 @@ export function brushes(c) {
       poly(color,-18,4,-10,3,-7+stride,14-near,-4+stride,18-near,-11+stride,18-near,-14,11)
       poly(color,8,3,14,3,14-stride,15-far,17-stride,18-far,10-stride,18-far)
     }
-    poly(blend?glint:'#fff0bc',-8,6,5,5,12,-1,10,9,-5,9)
+    poly(hidden?glint:'#fff0bc',-8,6,5,5,12,-1,10,9,-5,9)
     if(cat){
       for(let i=0;i<5;i++){
         dot(-15+5*i,-3+i%2,1.7,ink)
@@ -95,21 +115,21 @@ export function brushes(c) {
       dot(-24,rest||sit?6:-6,1.8,ink)
       dot(-28,rest||sit?5:-12,2,ink)
     } else if(lion){
-      poly(blend?dark:'#91381f',1,-6,4,-15,12,-20,23,-17,28,-7,25,3,16,10,5,6)
-      poly(blend?glint:'#cc5019',2,-7,8,-16,17,-19,26,-13,17,-3,10,5)
+      poly(hidden?dark:'#91381f',1,-6,4,-15,12,-20,23,-17,28,-7,25,3,16,10,5,6)
+      poly(hidden?glint:'#cc5019',2,-7,8,-16,17,-19,26,-13,17,-3,10,5)
     } else {
       poly(ink,-16,-6,5,-6,1,3,-10,1)
-      poly(blend?dark:ink,6,-8,5,-20,15,-11,20,-19,21,-6)
+      poly(hidden?dark:ink,6,-8,5,-20,15,-11,20,-19,21,-6)
     }
     if(lion||cat){
       dot(10,-12,3,shade)
       dot(21,-12,3,shade)
     }
-    rect(8,-13,15,14,blend&&lion?glint:color,5)
-    rect(14,-6,cat||lion?10:14,7,blend?glint:'#fff0ce',3)
-    dot(cat||lion?22:26,-5,2.4,ink)
-    dot(16,-8,1.65,ink)
-    if(lion&&blend){
+    rect(8,-13,15,14,hidden&&lion?glint:color,5)
+    rect(14,-6,cat||lion?10:14,7,hidden?glint:'#fff0ce',3)
+    dot(cat||lion?22:26,-5,2.4,eye)
+    dot(16,-8,1.65,eye)
+    if(lion&&hidden){
       poly(shade,4,-9,7,-14,6,-8,9,-3)
       poly(shade,7,0,11,3,15,3,13,6)
       dot(16.4,-8.4,.52,glint)
@@ -305,9 +325,9 @@ export function brushes(c) {
       rect(x,y,39,130,'#8a869e')
       for(let j=0;j<3;j++)rect(x+5+j*10,y+7,4,87,'#b49fa6')
     }
-    rect(-500,-203,1000,1100,'#e4b884')
+    rect(-500,-203,1000,1100,paving)
     for(let j=-180;j<540;j+=32)rect(-500,j,1000,1,'#cd9e73')
-    for(let x=-960;x<960;x+=41)poly('#cf9e73',px(x,-200),-200,px(x+1,-200),-200,px(x+1,550),550,px(x,550),550)
+    for(let x=tileStart;x<960;x+=tileWidth)poly('#cf9e73',px(x,-200),-200,px(x+1,-200),-200,px(x+1,550),550,px(x,550),550)
     function band(a,b,x,y,w,color){
       poly(color,px(a,b),b,px(x,y),y,px(x,y+w),y+w,px(a,b+w),b+w)
     }
@@ -330,7 +350,7 @@ export function brushes(c) {
       const a=px(x-w/2,front),b=px(x+w/2,front),y=front-k*h
       const edge=Math.abs(a)<Math.abs(b)?a:b
       poly('#665370',edge,y,edge*.76,y-22,edge*.76,front-58,edge,front)
-      poly('#dbc59f',a,y,a*.76,y-22,b*.76,y-22,b,y)
+      poly(roof,a,y,a*.76,y-22,b*.76,y-22,b,y)
       rect(a+8,y-25,22,16,glass)
       rect(a+6,y-26,26,3,cream)
       poly('#603b5138',a,front,b,front,b+24,front+23,a+20,front+23)
@@ -354,7 +374,7 @@ export function brushes(c) {
         }
       }
       if(i===2){
-        rect(a+6,-138,w-12,46,'#efab66')
+        rect(a+6,-138,w-12,46,mural)
         for(let j=-3;j<=3;j++){
           dot(j*27,-115,11,'#ea9f58')
           dot(j*27,-115,7,'#f2b77a')
@@ -414,7 +434,7 @@ export function brushes(c) {
       c.scale(k,k)
       for(const x of [-32,28])rect(x,19,4,11,'#2b4353')
       rect(-49,-26,98,49,'#273c52',6)
-      rect(-46,-23,92,42,'#f9c552',4)
+      rect(-46,-23,92,42,lampGold,4)
       rect(-43,-21,86,2,'#fff2ac')
       rect(-43,15,86,2,'#e6a53b')
       for(const x of [-45,42])dot(x,21,1,'#bbd1cf')
@@ -455,6 +475,7 @@ export function brushes(c) {
         c.restore()
         continue
       }
+      const fur=t.support&&!t.down?marketFur(g.layout,t):null
       const blend=t.down?0:t.blend||0
       c.save()
       c.translate(x,aimY(t))
@@ -471,7 +492,7 @@ export function brushes(c) {
           const angle=i*Math.PI/4,r=24+(880-g.flash)*.045
           dot(Math.cos(angle)*r,Math.sin(angle)*r,2.1,'#fffad1')
         }
-      }else if(!blend){
+      }else if(!blend&&!fur){
         c.save()
         c.translate(0,16*k)
         c.scale(1,.22)
@@ -480,7 +501,7 @@ export function brushes(c) {
       }
       const walk=t.support==='street'&&!t.down
       const stride=t.radius&&!t.down?4*Math.sin(walk?gait(t):t.x/4):0
-      animal(t.type,0,0,t.dir,k,blend,stride,t.stance,walk?4*Math.cos(gait(t)):0,t)
+      animal(t.type,0,0,t.dir,k,blend,stride,t.stance,walk?4*Math.cos(gait(t)):0,fur)
       c.restore()
     }
     for(const [x,y,w,h] of g.layout?.covers||covers){

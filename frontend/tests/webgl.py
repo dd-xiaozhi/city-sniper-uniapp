@@ -114,11 +114,44 @@ with sync_playwright() as pw:
             const edge=u=>200*t.dir*project(g,t.support==='planter'?[x,y,z-t.dir*u*size]:[x+t.dir*u*size,y,z],.5)[0]
             const tail=edge(-1.33),head=edge(.88)
             const regions=[[],[],[]]
+            const palette=new Map()
             for(let p=0;p<bg.length;p+=4){
               const d=Math.max(...[0,1,2].map(k=>Math.abs(fg[p+k]-bg[p+k])))
               if(d<=1)continue
               const u=(p/4%240+.5-120)*t.dir
               regions[u<tail?0:u>head?2:1].push(d)
+              if(i===1){
+                const key=bg.slice(p,p+3).join(',')
+                palette.set(key,(palette.get(key)||0)+1)
+              }
+            }
+            if(i===1){
+              const base=[...palette].sort((a,b)=>b[1]-a[1])[0][0].split(',').map(Number)
+              const center=(90*240+120)*4
+              // 在实体背后插入黑白窄条。无动物时必须可见，躯干内部不应有任何改变。
+              const cars=g.traffic.cars
+              const gap=t.lamp||t.support==='mural'?0.15:t.support==='awning'?5:16
+              function stripe(color,down){
+                g.traffic.cars=[{x:t.x*(1+gap/(350-t.y)),y:t.y-gap,slope:0,parts:[[0,-20,8,280,.1,color]]}]
+                return pixels(down)
+              }
+              const dark=stripe('#000000',true),bright=stripe('#ffffff',true)
+              const black=stripe('#000000',false),white=stripe('#ffffff',false)
+              g.traffic.cars=cars
+              if(bright[center]-dark[center]<40)throw Error(t.id+' 测试窄条未覆盖瞄点')
+              for(let row=-1;row<=1;row++){
+                const p=center+row*960-4
+                for(let j=p;j<p+12;j++){
+                  if(black[j]!==white[j]||black[j]!==fg[j])throw Error(t.id+' 躯干透底')
+                }
+              }
+              if(base.some((v,k)=>Math.abs(fg[center+k]-v)>34))throw Error(t.id+' 偏离背景主色 '+base)
+              // 至少三档不同的实体明暗，排除单色剪影和抗锯齿边缘。
+              const shades=new Set()
+              for(let j=0;j<fg.length;j+=4){
+                if(bright[j]-dark[j]>150&&white[j]===black[j]&&fg[j]===black[j])shades.add(fg[j])
+              }
+              if(shades.size<3)throw Error(t.id+' 缺少轮廓细节')
             }
             list.push([t.id,g.zoom,regions.map(a=>[a.length,Math.max(...a),
               Math.round(a.reduce((s,v)=>s+v,0)/a.length)])])
@@ -134,7 +167,10 @@ with sync_playwright() as pw:
     assert len(samples)==2*sum(len(l['targets']) for l in levels)
     for name,zoom,regions in samples:
         for part,(n,peak,mean) in zip(['tail','body','head'],regions):
-            assert n>=3 and 3<=mean<=16 and peak<=34,(name,zoom,part,n,peak,mean)
+            if name.startswith('T2-'):
+                assert n>=3 and peak>=4,(name,zoom,part,n,peak,mean)
+            else:
+                assert n>=3 and 3<=mean<=16 and peak<=34,(name,zoom,part,n,peak,mean)
     assert not errors,errors
     # 使用单独浏览器上下文，真实计时下通过触控事件找首关狮子。
     page=browser.new_page(viewport={'width':320,'height':568},has_touch=True)
