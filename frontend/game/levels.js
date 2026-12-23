@@ -1,4 +1,32 @@
 // 坐标同时用于平面和透视街区。远街、车道、河岸错开，给巡逻和长尾留出空间。
+const market={
+  bounds:[-490,490,-285,238],
+  covers:[[-446,132,64,23],[145,152,64,23],[-257,193,64,23]],
+  road:[[-900,61],[-170,61],[-90,54],[90,7],[170,0],[900,0]],
+  branch:-62,
+  front:-106,
+  lamps:[{x:-328,y:-16},{x:355,y:-65}],
+  trees:[[-475,-70],[-272,-53],[-146,-62],[187,-72],[446,-70],[-263,132],[392,114],[-109,204],[188,240]],
+  // 中心、宽、高、外墙、招牌、店名。10 单位对应 WebGL 世界中的 1 米。
+  shops:[
+    [-622,170,162,'#7899aa','#24596b','NORTH'],
+    [-442,184,212,'#cf795b','#922f43','RUBY'],
+    [-230,224,192,'#f0bd78','#17696b','花市  /  FLORA'],
+    [83,178,244,'#75b7ae','#b13d36','灯   市   ·   02'],
+    [234,118,136,'#e98e6d','#294468','CAFE'],
+    [382,174,183,'#f7c37b','#247267','金  禾'],
+    [572,196,219,'#7795ad','#84384e','ATELIER']
+  ],
+  targets:[
+    ['T2-1','leopard',-328,-16,1,{support:'lamp',stance:'rest',lamp:true,elevation:14,place:'西街黄色灯箱'}],
+    ['T2-2','dog',250,108,1,{support:'street',stance:'walk',radius:48,period:12.5,elevation:0,place:'东街步道'}],
+    ['T2-3','lion',-201,-104,1,{support:'mural',stance:'curl',elevation:97,place:'花市墙绘'}],
+    ['T2-4','leopard',96,-96,-1,{support:'awning',stance:'rest',elevation:65,place:'钟楼遮阳篷'}],
+    ['T2-5','dog',-414,146,1,{support:'planter',stance:'sit',elevation:0,place:'西侧花箱后'}],
+    ['T2-6','lion',48,214,-1,{support:'plaza',stance:'stand',elevation:0,place:'近处广场'}],
+    ['T2-7','leopard',382,-117,-1,{support:'roof',stance:'rest',elevation:183,place:'金禾屋顶'}]
+  ]
+}
 const spots=[
   [-247,12],[202,-69],[-36,133],[93,-67],[-117,17],[220,133],[5,-68],
   [253,12],[-259,132],[112,18],[-248,-67],[52,133],[-112,-67],[0,14],[288,-65]
@@ -9,7 +37,7 @@ const districts=[
   ['午夜巡逻',3,114,190],['斑影街巷',1,-75,210],['码头警报',2,20,230],['终夜守望',3,68,260]
 ]
 export const levels=districts.map(([name,scene,avenue,reward],i)=>{
-  const targets=i===0?[
+  const targets=i===1?market.targets:i===0?[
     ['L1','lion',-115,-65,1],['P1','leopard',95,135,-1],['D1','dog',263,15,-1]
   ]:spots.slice(0,6+i).map(([x,y],j)=>{
     const type=i===4?'dog':i===6?'leopard':['lion','leopard','dog'][(i+j)%3]
@@ -21,5 +49,5 @@ export const levels=districts.map(([name,scene,avenue,reward],i)=>{
     }
     return ['T'+(i+1)+'-'+(j+1),type,x,y,j%2?-1:1,options]
   })
-  return {name,seconds:300,par:i?95+i*12:90,accuracy:.65+i*.02,reward,scene,avenue,targets}
+  return {name,seconds:300,par:i?95+i*12:90,accuracy:.65+i*.02,reward,scene,avenue,targets,layout:i===1?market:null}
 })

@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:8080/')
     result = page.evaluate("""async()=>{
       const {brushes}=await import('/game/art.js')
-      const {start,levels,species,depth}=await import('/game/model.js')
+      const {start,levels,species,depth,aimY}=await import('/game/model.js')
       const canvas=document.createElement('canvas')
       canvas.width=360
       canvas.height=180
@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         const g=start(i,0)
         for(const t of g.targets){
           g.x=t.x
-          g.y=t.y
+          g.y=aimY(t)
           for(const z of [1,2.6]){
             function render(down){
               t.down=down
@@ -46,7 +46,7 @@ with sync_playwright() as pw:
       return results
     }""")
     for name,z,regions in result:
-        if name in ['L1','P1','D1']:
+        if name in ['L1','P1','D1'] or name.startswith('T2-'):
             print(name,z,'tail/body/head [pixels, mean, peak]:',regions)
         for count,mean,peak in regions:
             assert count>=3 and 2<=mean<=15 and peak<=36,(name,z,regions)

@@ -1,8 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {levels,species,start,trace,tick,shoot,revive} from '../game/model.js'
+import {levels,species,start,trace,tick,shoot,revive,aimY} from '../game/model.js'
+import {aim3d} from './aim.mjs'
 import {trace3d} from '../game3d/camera.js'
 import {scene} from '../game3d/scene.js'
+
+test('灯下踪影重开与巡逻重放固定，七个位置分布在不同承载面',t=>{
+  const random=t.mock.method(Math,'random',()=>0)
+  const a=start(1,0)
+  random.mock.mockImplementation(()=>.95)
+  const b=start(1,0)
+  assert.deepEqual(a.targets,b.targets)
+  assert.deepEqual(a.targets.map(t=>t.id),Array.from({length:7},(_,i)=>'T2-'+(i+1)))
+  assert.deepEqual(a.targets.map(t=>t.type),['leopard','dog','lion','leopard','dog','lion','leopard'])
+  assert.deepEqual(a.targets.map(t=>t.support),['lamp','street','mural','awning','planter','plaza','roof'])
+  for(const ms of [3100,6350,12000]){
+    tick(a,ms)
+    tick(b,ms)
+    assert.deepEqual(a.targets,b.targets)
+  }
+})
 
 test('十关只有动物，五分钟，难度逐步增加且总数有上限',()=>{
   assert.deepEqual(Object.keys(species),['lion','leopard','dog'])
@@ -27,13 +44,15 @@ test('每种休息姿态都能命中，灯箱静止且空白处不扣数',t=>{
       const boxes=scene(g)
       for(const target of g.targets){
         g.x=target.x
-        g.y=target.y
+        g.y=aimY(target)
         assert.equal(trace(g).t,target,target.id)
+        aim3d(g,target)
         assert.equal(trace3d(g,boxes).t,target,target.id)
         if(target.lamp){
           assert.equal(target.stance,'rest')
           assert.equal(target.x,target.origin)
           g.x+=39
+          if(g.layout)aim3d(g,{...target,x:target.x+39})
           assert.equal(trace(g).t,undefined)
           assert.equal(trace3d(g,boxes).t,undefined)
         }

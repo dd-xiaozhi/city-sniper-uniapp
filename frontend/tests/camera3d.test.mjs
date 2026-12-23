@@ -3,9 +3,31 @@ import assert from 'node:assert/strict'
 import {levels,start,tick,shoot} from '../game/model.js'
 import {scene} from '../game3d/scene.js'
 import {pan} from '../game3d/stage.js'
-import {worldPoint,aimRay,viewProjection,project,trace3d} from '../game3d/camera.js'
+import {targetPoint,aimRay,viewProjection,project,trace3d} from '../game3d/camera.js'
+import {aim3d} from './aim.mjs'
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} ≠ ${b}`)
+
+test('灯下踪影屋顶和窄台真实承重，墙绘贴立面，镜头可抬过水平线',()=>{
+  const g=start(1,0),boxes=scene(g)
+  for(const i of [3,6]){
+    const t=g.targets[i]
+    const parts=boxes.filter(b=>b.t===t)
+    const bottom=Math.min(...parts.map(b=>b.y-b.h/2))
+    assert.ok(bottom>5)
+    const base=boxes.find(b=>!b.t&&Math.abs(b.y+b.h/2-bottom)<1e-5&&
+      Math.abs(b.x-t.x/10)<b.w/2&&Math.abs(b.z-(t.y/10-35))<b.d/2)
+    assert.ok(base,t.id)
+    for(const b of parts.filter(b=>b.y-b.h/2<bottom+.001)){
+      assert.ok(Math.abs(b.x-base.x)+b.w/2<=base.w/2)
+      assert.ok(Math.abs(b.z-base.z)+b.d/2<=base.d/2)
+    }
+  }
+  const mural=boxes.filter(b=>b.t===g.targets[2])
+  assert.ok(mural.length>5&&mural.every(b=>b.d<.06))
+  pan(g,0,500)
+  assert.ok(aimRay(g).dir[1]>0)
+})
 
 test('实景中每个目标可命中，头部与躯干可分别瞄准',()=>{
   for(const index of levels.keys()){
@@ -14,10 +36,7 @@ test('实景中每个目标可命中，头部与躯干可分别瞄准',()=>{
     for(const t of g.targets){
       const visible=new Set()
       for(const b of boxes.filter(b=>b.t===t)){
-        // 将相机到长方体中心的射线延伸至 y=1 的瞄准平面。
-        const f=11/(12-b.y)
-        g.x=b.x*f*10
-        g.y=350+b.z*f*10
+        aim3d(g,t,[b.x,b.y,b.z])
         const hit=trace3d(g,boxes)
         if(hit.t===t)visible.add(hit.head?'head':'body')
       }
@@ -27,6 +46,36 @@ test('实景中每个目标可命中，头部与躯干可分别瞄准',()=>{
   }
 })
 
+test('第二关花箱只遮下缘，墙绘外与灯箱边缘不计命中',()=>{
+  const g=start(1,0),boxes=scene(g)
+  const dog=g.targets[4]
+  const legs=boxes.filter(b=>b.t===dog&&b.y<.15)
+  assert.ok(legs.some(b=>{
+    aim3d(g,dog,[b.x,b.y,b.z])
+    return trace3d(g,[b]).t===dog&&trace3d(g,boxes).msg==='被遮挡'
+  }))
+  aim3d(g,dog)
+  assert.equal(trace3d(g,boxes).t,dog)
+  for(const [i,point] of [[2,[-18.85,11.5,-45.4]],[0,[-28.65,2.2,-36.6]]]){
+    aim3d(g,g.targets[i],point)
+    assert.equal(trace3d(g,boxes).msg,'被遮挡')
+  }
+})
+
+test('第二关野狗四足交替抬落，暂停不换步',()=>{
+  const g=start(1,0),dog=g.targets[1]
+  const feet=()=>scene(g).filter(b=>b.t===dog&&b.y<.3&&b.w>b.h).map(b=>b.y-b.h/2)
+  const first=feet()
+  assert.equal(first.length,4)
+  assert.equal(first.filter(y=>y>.01).length,2)
+  tick(g,400)
+  assert.deepEqual(feet().map(y=>y>.01),first.map(y=>y<=.01))
+  const frozen=feet()
+  g.phase='pause'
+  tick(g,3000)
+  assert.deepEqual(feet(),frozen)
+})
+
 test('十关巡逻路径采样，城市几何不挡住目标中心',()=>{
   for(const index of levels.keys()){
     const g=start(index,0)
@@ -34,8 +83,7 @@ test('十关巡逻路径采样，城市几何不挡住目标中心',()=>{
       tick(g,ms)
       const boxes=scene(g)
       for(const t of g.targets){
-        g.x=t.x
-        g.y=t.y
+        aim3d(g,t)
         assert.equal(trace3d(g,boxes).t,t,t.id+' @ '+ms)
       }
     }
@@ -87,9 +135,8 @@ test('每关初始位置均在对应视角的中心射线上，开镜不改变�
   for(const index of levels.keys()){
     const g=start(index)
     for(const t of g.targets){
-      g.x=t.x
-      g.y=t.y
-      const point=worldPoint(t.x,t.y)
+      aim3d(g,t)
+      const point=targetPoint(t)
       const {dir,origin}=aimRay(g)
       const length=Math.hypot(...point.map((v,i)=>v-origin[i]))
       point.forEach((v,i)=>close(origin[i]+length*dir[i],v))

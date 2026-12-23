@@ -3,8 +3,19 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createView} from '../game/view.js'
 import {trace3d} from '../game3d/camera.js'
-import {levels,species,start,tick,shoot,trace} from '../game/model.js'
+import {levels,species,start,tick,shoot,trace,aimY} from '../game/model.js'
+import {aim3d} from './aim.mjs'
 import {scene} from '../game3d/scene.js'
+
+test('第二关墙绘蜷卧缩回头身，旧头部空白不命中，花箱遮住下缘',()=>{
+  const g=start(1,0),t=g.targets[2]
+  assert.equal(t.stance,'curl')
+  g.x=t.x+14*species.lion.scale*t.dir
+  g.y=-187
+  assert.equal(trace(g).t,undefined)
+  g.x=-414;g.y=135
+  assert.match(trace(g).msg,/花箱/)
+})
 
 test('每类目标具备独立模型比例、待机节奏与三段本地音效',()=>{
   const sounds=new Set()
@@ -77,7 +88,8 @@ test('双入口十关逐击核对 HUD 总数、各类数量和重复输入',()=>
       for(const [j,t] of g.targets.entries()){
         tick(g,g.last+g.reload)
         g.x=t.x
-        g.y=t.y
+        g.y=aimY(t)
+        if(testHit===ray)aim3d(g,t)
         assert.equal(shoot(g,g.last,testHit),t,t.id)
         shoot(g,g.last,testHit)
         assert.equal(g.shots,j+1)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {levels,start,shoot,tick,drag,trace,species,covers,depth} from '../game/model.js'
+import {levels,start,shoot,tick,drag,trace,species,covers,depth,aimY,hitShape} from '../game/model.js'
 import {createAds} from '../platform/ads.js'
 import {loadProgress,settle} from '../game/progress.js'
 
@@ -13,8 +13,8 @@ test('所有关卡实例 ID 唯一，镜内可达，身体与头部分开判定�
     assert.equal(g.zoom,2.6)
     for(const t of g.targets){
       tick(g,g.last+g.reload)
-      const {head,body,scale}=species[t.type]
-      const aimAt=([x,y])=>drag(g,(g.x-t.x-x*t.dir*scale)*g.zoom,(g.y-t.y-y*scale*depth(t.y))*g.zoom)
+      const {head,body}=hitShape(t),{scale}=species[t.type]
+      const aimAt=([x,y])=>drag(g,(g.x-t.x-x*t.dir*scale)*g.zoom,(g.y-aimY(t)-y*scale*depth(t.y))*g.zoom)
       aimAt(body)
       assert.equal(trace(g).t,t)
       assert.equal(trace(g).head,false)
@@ -80,7 +80,7 @@ test('首关狮子远近同位，已配置环境融合，花箱遮住下缘而�
 })
 
 test('花箱先于目标，越界拖动钳制',()=>{
-  const g=start(1,0)
+  const g=start(2,0)
   g.scope=true
   const [x,y]=covers[1]
   g.x=x+1

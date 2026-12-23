@@ -42,6 +42,11 @@ with sync_playwright() as pw:
     reference=browser.new_page()
     reference.goto('http://127.0.0.1:8080/')
     levels=reference.evaluate("async()=>(await import('/game/model.js')).levels")
+    market_height=reference.evaluate("""async()=>{
+      const {start}=await import('/game/model.js')
+      const {targetPoint}=await import('/game3d/camera.js')
+      return start(1).targets.map(t=>targetPoint(t)[1]*10)
+    }""")
     for i,level in enumerate(levels):
         if i:
             click(200,454)
@@ -53,7 +58,7 @@ with sync_playwright() as pw:
             if len(target)>5 and 'radius' in target[5]:
                 x+=target[5]['radius']*math.sin(2*math.pi*(j*1.25+.3)/target[5]['period'])
             a=math.atan2(x,350-y)
-            b=math.atan2(110,math.hypot(x,350-y))
+            b=math.atan2(120-market_height[j] if i==1 else 110,math.hypot(x,350-y))
             # 单次手势使用同一初始俯角，以免把相机旋转当作平面位移。
             dx=(yaw-a)*f*math.cos(pitch)
             dy=(pitch-b)*f
@@ -83,7 +88,7 @@ with sync_playwright() as pw:
     samples=reference.evaluate("""async()=>{
       const {start,levels,species}=await import('/game/model.js')
       const {createRenderer}=await import('/game3d/renderer.js')
-      const {project,worldPoint}=await import('/game3d/camera.js')
+      const {project,targetPoint}=await import('/game3d/camera.js')
       const canvas=document.createElement('canvas')
       canvas.width=400;canvas.height=800
       const renderer=createRenderer(canvas),gl=canvas.getContext('webgl')
@@ -92,6 +97,9 @@ with sync_playwright() as pw:
         const g=start(i,0)
         for(const t of g.targets){
           g.x=t.x;g.y=t.y
+          const [x,y,z]=targetPoint(t)
+          g.yaw=Math.atan2(x,-z)
+          g.pitch=Math.atan2(12-y,Math.hypot(x,z))
           for(g.zoom of [1,2.6]){
             function pixels(down){
               t.down=down
@@ -102,9 +110,8 @@ with sync_playwright() as pw:
             }
             const bg=pixels(true),fg=pixels(false)
             // 把各部位边界投影到取样窗，检查两端的轮廓是否随倍率消失或显色。
-            const [x,y,z]=worldPoint(t.x,t.y)
             const size=species[t.type].meshScale
-            const edge=u=>200*t.dir*project(g,[x+t.dir*u*size,y,z],.5)[0]
+            const edge=u=>200*t.dir*project(g,t.support==='planter'?[x,y,z-t.dir*u*size]:[x+t.dir*u*size,y,z],.5)[0]
             const tail=edge(-1.33),head=edge(.88)
             const regions=[[],[],[]]
             for(let p=0;p<bg.length;p+=4){
@@ -123,7 +130,7 @@ with sync_playwright() as pw:
       return list
     }""")
     reference.close()
-    print('Source WebGL animal pixel checks',len(samples),samples[:6])
+    print('Source WebGL animal pixel checks',len(samples),samples[:20])
     assert len(samples)==2*sum(len(l['targets']) for l in levels)
     for name,zoom,regions in samples:
         for part,(n,peak,mean) in zip(['tail','body','head'],regions):

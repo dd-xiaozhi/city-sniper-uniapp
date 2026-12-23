@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,tick,useFocus,shoot,drag,focusRule} from '../game/model.js'
+import {start,tick,useFocus,shoot,drag,focusRule,aimY} from '../game/model.js'
 import {settle,loadProgress} from '../game/progress.js'
 
 test('命中、空枪、花箱均需上弹 1200ms，凝时不影响闭锁，拖动可继续',()=>{
@@ -63,7 +63,7 @@ test('凝时只减慢巡逻，关卡、开镜与道具时间正常流逝',()=>{
   const expected=patrol.origin+patrol.radius*Math.sin(2*Math.PI*focusRule.speed/patrol.period)
   assert.ok(Math.abs(patrol.x-expected)<1e-6)
   g.x=patrol.x
-  g.y=patrol.y
+  g.y=aimY(patrol)
   shoot(g,1000)
   assert.ok(patrol.down)
 })

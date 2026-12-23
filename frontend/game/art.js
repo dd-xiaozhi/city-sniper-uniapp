@@ -1,4 +1,4 @@
-import {species,covers,levels,depth,pose} from './model.js'
+import {species,covers,levels,depth,pose,aimY,footY,gait} from './model.js'
 
 export function brushes(c) {
   function rect(x,y,w,h,color,r=0){
@@ -33,7 +33,7 @@ export function brushes(c) {
     c.fillText(str,x,y)
   }
   const ink='#302533'
-  function animal(type,x,y,dir=1,scale=1,blend=0,stride=0,stance='stand'){
+  function animal(type,x,y,dir=1,scale=1,blend=0,stride=0,stance='stand',lift=0){
     // 所有部位直接叠在当前背景上，保留路面纹理和阴影。倍率不参与着色。
     const lion=type==='lion',cat=type==='leopard'
     const dark='rgba(0,0,0,'+(1-blend)+')'
@@ -45,13 +45,29 @@ export function brushes(c) {
     c.translate(x,y)
     c.scale(dir*scale*k,scale*k)
     const shade=blend?dark:lion?'#bc5e20':cat?'#b87623':'#613b37'
+    if(stance==='curl'){
+      rect(-18,-10,24,19,color,9)
+      poly(shade,-13,-6,-18,1,-18,6,-7,9,1,7,-7,3)
+      poly(color,-15,0,-23,3,-21,8,-11,11,7,10,9,7,-10,8,-19,5)
+      dot(-22,3,2,ink)
+      dot(5,1,9,shade)
+      for(const u of [1,9])dot(u,-6,2.5,color)
+      rect(-1,-4,12,11,blend?glint:'#f9bc49',5)
+      rect(-3,3,9,4,blend?glint:'#fff2ba',2)
+      rect(1,0,4,1,ink)
+      rect(8,0,3,1,ink)
+      dot(2,4,1.4,ink)
+      c.restore()
+      return
+    }
     const rest=stance==='rest',sit=stance==='sit'
+    const near=Math.max(0,lift),far=Math.max(0,-lift)
     if(rest||sit){
       poly(color,-14,2,-23,5,-32,3,-34,6,-24,9,-14,8)
       if(cat)poly(color,-33,3,-38,-1,-41,1,-36,6,-33,6)
     }else{
-      poly(shade,-17,4,-8,5,-13-stride,17,-18-stride,17,-15-stride,14,-17,10)
-      poly(shade,3,6,9,6,6+stride,17,1+stride,17)
+      poly(shade,-17,4,-8,5,-13-stride,17-far,-18-stride,17-far,-15-stride,14-far,-17,10)
+      poly(shade,3,6,9,6,6+stride,17-near,1+stride,17-near)
       poly(color,-15,3,-25,-3,-29,cat?-14:-9,-25,cat?-15:-10,-22,-6,-13,-2)
       if(cat)poly(color,-29,-13,-35,-13,-38,-18,-34,-20,-32,-17,-26,-15)
       if(lion||cat)dot(cat?-36:-27,cat?-19:-10,blend?2:3,blend?color:ink)
@@ -66,8 +82,8 @@ export function brushes(c) {
       rect(-9,15,11,3,color,1)
       poly(color,5,6,14,5,13,15,17,18,8,18)
     }else{
-      poly(color,-18,4,-10,3,-7+stride,14,-4+stride,18,-11+stride,18,-14,11)
-      poly(color,8,3,14,3,14-stride,15,17-stride,18,10-stride,18)
+      poly(color,-18,4,-10,3,-7+stride,14-near,-4+stride,18-near,-11+stride,18-near,-14,11)
+      poly(color,8,3,14,3,14-stride,15-far,17-stride,18-far,10-stride,18-far)
     }
     poly(blend?glint:'#fff0bc',-8,6,5,5,12,-1,10,9,-5,9)
     if(cat){
@@ -273,14 +289,127 @@ export function brushes(c) {
       }
     }
   }
+  function marketStreet(g){
+    const {shops,front,road,branch}=g.layout
+    const px=(x,y)=>(x-g.x)*depth(y)
+    const cream='#fff0cd',glass='#25455d',gold='#ffcf64',red='#d74939'
+    const sky=c.createLinearGradient(0,-480,0,-243)
+    sky.addColorStop(0,'#756298')
+    sky.addColorStop(.55,'#fa937a')
+    sky.addColorStop(1,'#ffe5ac')
+    rect(-500,-980,1000,810,sky)
+    dot(116-g.x*.15,-334,31,'#fff4c5')
+    for(let i=-14;i<=14;i++){
+      const x=i*41-g.x*.19,y=-264+41*Math.sin(i*7)
+      rect(x,y,39,130,'#8a869e')
+      for(let j=0;j<3;j++)rect(x+5+j*10,y+7,4,87,'#b49fa6')
+    }
+    rect(-500,-203,1000,1100,'#e4b884')
+    for(let j=-180;j<540;j+=32)rect(-500,j,1000,1,'#cd9e73')
+    for(let x=-960;x<960;x+=41)poly('#cf9e73',px(x,-200),-200,px(x+1,-200),-200,px(x+1,550),550,px(x,550),550)
+    function band(a,b,x,y,w,color){
+      poly(color,px(a,b),b,px(x,y),y,px(x,y+w),y+w,px(a,b+w),b+w)
+    }
+    const lane='#485770'
+    band(branch-42,-203,branch+42,-203,253,lane)
+    for(let i=-197;i<-22;i+=35)band(branch-2,i,branch+2,i,17,gold)
+    for(let i=1;i<road.length;i++){
+      const [a,b]=road[i-1],[x,y]=road[i],s=(y-b)/(x-a)
+      band(a,b-44,x,y-44,88,lane)
+      band(a,b+42,x,y+42,4,cream)
+      if(a>branch||x<branch)band(a,b-44,x,y-44,3,cream)
+      for(let u=a+14;u<x-10;u+=44)band(u,b+(u-a)*s,u+20,b+(u+20-a)*s,3,gold)
+    }
+    for(let j=0;j<8;j++){
+      band(branch-38+j*10,-32,branch-32+j*10,-32,28,cream)
+      band(-152,22+j*10,-126,22+j*10,5,cream)
+    }
+    const k=depth(front)
+    for(const [x,w,h] of shops){
+      const a=px(x-w/2,front),b=px(x+w/2,front),y=front-k*h
+      const edge=Math.abs(a)<Math.abs(b)?a:b
+      poly('#665370',edge,y,edge*.76,y-22,edge*.76,front-58,edge,front)
+      poly('#dbc59f',a,y,a*.76,y-22,b*.76,y-22,b,y)
+      rect(a+8,y-25,22,16,glass)
+      rect(a+6,y-26,26,3,cream)
+      poly('#603b5138',a,front,b,front,b+24,front+23,a+20,front+23)
+    }
+    shops.forEach(([x,w,h,wall,trim,name],i)=>{
+      c.save()
+      c.translate(px(x,front),front)
+      c.scale(k,k)
+      const a=-w/2
+      rect(a,-h,w,h,wall)
+      rect(a,-h,8,h,'#5730533d')
+      rect(a-2,-h,w+4,5,cream)
+      for(let u=a+11;u<w/2-30;u+=36){
+        for(let v=112;v<h-15;v+=42){
+          if(i===2&&v<150||i===3&&v>168)continue
+          rect(u,-v-14,26,28,cream)
+          rect(u+2,-v-12,22,24,(u+v)%3?glass:gold)
+          poly('#ffffff40',u+2,-v-12,u+24,-v-12,u+2,-v+10)
+          rect(u+12,-v-12,2,24,cream)
+          rect(u-2,14-v,30,4,cream)
+        }
+      }
+      if(i===2){
+        rect(a+6,-138,w-12,46,'#efab66')
+        for(let j=-3;j<=3;j++){
+          dot(j*27,-115,11,'#ea9f58')
+          dot(j*27,-115,7,'#f2b77a')
+        }
+      }
+      if(i===3){
+        rect(-44,-254,88,10,trim)
+        rect(-26,-264,52,10,gold)
+        dot(0,-201,34,trim)
+        dot(0,-201,28,cream)
+        for(let j=0;j<12;j++)dot(23*Math.cos(j*Math.PI/6),-201+23*Math.sin(j*Math.PI/6),1.8,glass)
+        rect(-2,-221,4,21,glass)
+        rect(-1,-203,16,4,red)
+      }
+      rect(a+4,-58,w-8,58,glass)
+      for(let u=a+9;u<w/2-23;u+=25){
+        rect(u,-43,22,40,'#59849a')
+        poly('#8bc2c8',u,-43,u+22,-43,u,-17)
+      }
+      rect(a+4,-89,w-8,22,trim,3)
+      label(name,0,-78,14,cream)
+      for(let j=0;j<12;j++){
+        const u=a+j*w/12
+        rect(u,-65,w/12+.2,21,j%2?cream:trim,2)
+        rect(u,-51,w/12+.2,8,'#47264338',2)
+      }
+      c.restore()
+    })
+    for(const [x,y] of g.layout.trees)tree(px(x,y),y,.72*depth(y))
+    for(const u of [-530,-167,27,305]){
+      const y=u<0?-10:-65,x=px(u,y)
+      rect(x-2,y-83,4,83,glass)
+      rect(x-17,y-84,34,4,glass)
+      for(const a of [-12,12]){
+        rect(x+a-1,y-74,2,20,red)
+        rect(x+a-7,y-80,14,19,red,6)
+        rect(x+a-4,y-63,8,3,gold)
+        rect(x+a-5,y-76,2,10,'#ffad51')
+      }
+    }
+    rect(-500,268,1000,560,'#35546b')
+    for(let j=0;j<20;j++)rect(-500,278+j*17,1000,3,'#507088')
+    for(let x=-650;x<650;x+=39)rect(px(x,268),244,6,30,glass)
+    rect(-500,243,1000,7,glass)
+    rect(-500,243,1000,2,cream)
+  }
   function world(g){
     c.save()
     c.translate(g.x,0)
-    city(g)
-    for(const t of g.targets.filter(t=>t.lamp)){
+    if(g.layout)marketStreet(g)
+    else city(g)
+    const lamps=g.layout?.lamps||g.targets.filter(t=>t.lamp)
+    for(const t of lamps){
       c.save()
       const k=depth(t.y)
-      c.translate((t.x-g.x)*k,t.y)
+      c.translate((t.x-g.x)*k,g.layout?t.y-27*k:t.y)
       c.scale(k,k)
       for(const x of [-32,28])rect(x,19,4,11,'#2b4353')
       rect(-49,-26,98,49,'#273c52',6)
@@ -295,9 +424,9 @@ export function brushes(c) {
       const k=depth(t.y),x=(t.x-g.x)*k
       const blend=t.down?0:t.blend||0
       c.save()
-      c.translate(x,t.y)
+      c.translate(x,aimY(t))
       const {height,fall}=pose(g,t)
-      const foot=16*k*species[t.type].scale
+      const foot=footY(t)*k*species[t.type].scale
       c.translate(0,foot)
       if(t.down)c.rotate(t.dir*fall*1.45)
       c.scale(1,height)
@@ -315,10 +444,12 @@ export function brushes(c) {
         dot(0,0,21*k,'#25193840')
         c.restore()
       }
-      animal(t.type,0,0,t.dir,k,blend,t.radius&&!t.down?4*Math.sin(t.x/4):0,t.stance)
+      const walk=t.support==='street'&&!t.down
+      const stride=t.radius&&!t.down?4*Math.sin(walk?gait(t):t.x/4):0
+      animal(t.type,0,0,t.dir,k,blend,stride,t.stance,walk?4*Math.cos(gait(t)):0)
       c.restore()
     }
-    for(const [x,y,w,h] of covers){
+    for(const [x,y,w,h] of g.layout?.covers||covers){
       const a=(x-g.x)*depth(y),width=w*depth(y)
       rect(a,y,width,h,'#a85d43')
       rect(a,y,width,h*.52,'#4b7742')

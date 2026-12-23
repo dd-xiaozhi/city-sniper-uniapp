@@ -13,13 +13,136 @@ export function scene(g){
   const level=levels[g.index]
   const palette=districts[level.scene]
   if(cachedLevel!==level){
-    city=buildCity(level,palette)
+    city=level.layout?buildMarket(level.layout):buildCity(level,palette)
     cachedLevel=level
   }
   const boxes=city.slice()
   for(const t of g.targets){
     if(t.down&&!(g.falling===t&&g.flash))continue
     addTarget(boxes,t,pose(g,t))
+  }
+  return boxes
+}
+
+function buildMarket({shops,front,road,branch,trees,lamps}){
+  const boxes=[]
+  const cream='#fff0cd',glass='#23445a',gold='#ffcf64',red='#d74939'
+  // 采用商街地面坐标，第三维为离地高度。路面装饰沿道路中心线倾斜。
+  function box(x,y,h,w,d,height,color,part,slope=0){
+    boxes.push({x:x/10,z:y/10-35,y:h/10,w:w/10,d:d/10,h:height/10,color,part,slope})
+  }
+  box(0,-320,-5,2200,1340,10,'#deb084')
+  for(let x=-760;x<780;x+=39)box(x,100,.04,.6,412,.07,'#c99872','decor')
+  for(let y=-89;y<320;y+=33)box(0,y,.1,1620,.6,.08,'#c99872','decor')
+  box(branch,-371,.25,84,834,.5,'#46566b','decor')
+  for(let y=-730;y<0;y+=47)box(branch,y,.7,2,24,.2,gold,'decor')
+  for(let i=1;i<road.length;i++){
+    const [a,b]=road[i-1],[x,y]=road[i],s=(y-b)/(x-a)
+    const mid=(a+x)/2,v=(b+y)/2
+    box(mid,v,.55,x-a,88,.4,'#46566b','decor',s)
+    for(const side of [-1,1]){
+      if(side<0&&a<=branch&&x>=branch)continue
+      box(mid,v+side*43,1,x-a,2,.4,cream,'decor',s)
+    }
+    for(let u=a+18;u<x-10;u+=42)box(u,b+s*(u-a),1,20,2,.4,gold,'decor',s)
+  }
+  for(let j=0;j<8;j++)box(branch-35+j*10,-18,1,6,28,.3,cream,'decor')
+  for(let j=0;j<8;j++)box(-139,24+j*10,1,26,5,.3,cream,'decor')
+  for(let j=-10;j<=10;j++){
+    const h=170+65*Math.sin(j*7)
+    box(j*113,-564,h/2,106,90,h,'#7f99ae')
+    for(let a=-1;a<=1;a++)box(j*113+a*28,-518,h/2,16,3,h-28,'#b3c6cb')
+  }
+  // 横向转到街区尽头仍可看到街墙，主路两侧留出通车口。
+  for(const side of [-1,1]){
+    for(let j=0;j<8;j++){
+      const y=280-j*106,h=130+42*(j%3)
+      box(side*1010,y,h/2,88,99,h,'#8b93a5')
+      for(const shift of [-31,0,31])box(side*965,y+shift,h/2,3,18,h-30,'#b6c5c7')
+    }
+    for(const y of [-225,-93,200,320]){
+      box(side*788,y,53,80,112,106,'#bc876d')
+      box(side*788,y,106,85,116,5,cream)
+      for(const shift of [-32,0,32])box(side*747,y+shift,60,4,19,67,glass)
+    }
+  }
+  for(const [i,[x,w,h,wall,trim]] of shops.entries()){
+    box(x,front-42,h/2,w,84,h,wall)
+    box(x,front-42,h-2,w+3,87,4,cream)
+    box(x-w*.32,front-48,h+9,32,31,18,glass)
+    box(x-w*.32,front-48,h+19,35,34,3,cream)
+    box(x,front+1,25,w-10,3,49,glass)
+    for(let u=-w/2+10;u<w/2;u+=26){
+      box(x+u,front+3,24,2,3,48,cream)
+      box(x+u+8,front+3,34,13,2,16,'#6392a3')
+    }
+    const columns=Math.floor(w/38)
+    for(let j=0;j<columns;j++){
+      const u=x+(j-(columns-1)/2)*36
+      for(let a=112;a<h-15;a+=42){
+        if(i===2&&a<150||i===3&&a>168)continue
+        box(u,front+1,a,25,3,29,cream)
+        box(u,front+3,a,21,2,25,(j+i+a)%3?glass:gold)
+        box(u,front+4,a,2,2,26,cream)
+        box(u,front+4,a-15,28,8,3,cream)
+      }
+    }
+    box(x,front+2,78,w-8,5,21,trim)
+    if(i===3){
+      for(const side of [-1,1])box(x+side*49,front+5,78,52,2,2,gold)
+      const digits=['1110111','1010001','1010111','1010100','1110111']
+      digits.forEach((row,r)=>[...row].forEach((bit,j)=>{
+        if(bit==='1')box(x+(j-3)*3,front+5,84-r*3,3,2,3,cream)
+      }))
+    }else for(let j=-3;j<=3;j++)box(x+j*12,front+5,78,7,2,j%2?6:12,cream)
+    const span=w-6
+    box(x,front+11,62,span,22,6,trim)
+    for(let j=0;j<12;j++){
+      const u=x+span*(j-5.5)/12
+      box(u,front+22,57,span/12,2,9,j%2?cream:trim)
+    }
+    if(i===2){
+      box(x,front+.5,115,w-12,1,45,'#efab66')
+      for(let j=-3;j<=3;j++)box(x+j*27,front+1.2,115,13,.4,18,'#e9a25e')
+    }
+    if(i===3){
+      box(x,front+3,201,67,9,68,trim)
+      box(x,front+9,201,55,4,55,cream)
+      for(let j=0;j<12;j++){
+        const a=j*Math.PI/6
+        box(x+22*Math.cos(a),front+12,201+22*Math.sin(a),3,2,3,glass)
+      }
+      box(x,front+12,210,3,2,19,glass)
+      box(x+7,front+12,201,16,2,3,red)
+      box(x,front-34,h+6,88,62,12,trim)
+      box(x,front-34,h+17,52,42,10,gold)
+    }
+  }
+  for(const {x,y} of lamps){
+    box(x,y-3,23,86,5,39,glass)
+    box(x,y-.35,23,80,.5,33,gold)
+    for(const side of [-1,1])box(x+side*26,y-2,4,4,5,8,glass)
+  }
+  for(const [x,y] of [[-354,168],[165,175],[-217,216]]){
+    box(x,y,6,56,10,12,'#b76041')
+    box(x,y,14,55,10,4,'#478860')
+  }
+  for(const [x,y] of trees){
+    box(x+6,y+2,.3,38,24,.2,'#bc866c','decor')
+    box(x,y,22,6,6,44,'#885745')
+    box(x,y,43,36,31,29,'#327a65')
+    box(x-4,y,59,23,21,15,'#84b85f')
+    box(x+12,y+4,47,18,19,19,'#60a95f')
+  }
+  for(const x of [-167,27,305,-530]){
+    const y=x<0?-10:-65
+    box(x,y,40,2,2,80,glass)
+    box(x,y,82,29,4,3,glass)
+    for(const side of [-1,1]){
+      box(x+side*11,y,72,12,12,16,red)
+      box(x+side*11,y,64,8,8,3,gold)
+      box(x+side*11,y,59,2,2,8,red)
+    }
   }
   return boxes
 }

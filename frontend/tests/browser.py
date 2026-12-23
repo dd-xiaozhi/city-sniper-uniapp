@@ -81,7 +81,8 @@ with sync_playwright() as pw:
             click(66,662)
             shot('intel')
             assert page.evaluate("labels.some(s=>s.includes('黄色灯箱'))")
-            drag(90,360,247,-12)
+            drag(40,360,164,21)
+            drag(90,360,164,21)
             click(200,736)
             shot('lamp')
             click(334,736)
@@ -114,6 +115,10 @@ with sync_playwright() as pw:
             reference=browser.new_page()
             reference.goto('http://127.0.0.1:8080/')
             levels=reference.evaluate('async ()=>(await import("/game/model.js")).levels')
+            market_y=reference.evaluate('''async()=>{
+              const {start,aimY}=await import('/game/model.js')
+              return start(1).targets.map(aimY)
+            }''')
             reference.close()
             assert len(levels)==10
             def progress():
@@ -123,6 +128,8 @@ with sync_playwright() as pw:
                 x=y=elapsed=0
                 for n,target in enumerate(targets):
                     tx,ty=target[2:4]
+                    if index==1:
+                        ty=market_y[n]
                     if len(target)>5 and 'radius' in target[5]:
                         tx+=target[5]['radius']*math.sin(2*math.pi*(elapsed+300)/(1000*target[5]['period']))
                     steps=math.ceil(max(abs(tx-x),abs(ty-y))/180)

@@ -6,8 +6,23 @@ export function worldPoint(x,y){
   return [x/10,1,y/10-35]
 }
 
+export function targetPoint(t){
+  const p=worldPoint(t.x,t.y)
+  if(t.support){
+    const center=t.stance==='curl'?.62:t.stance==='rest'?.77:1.01
+    p[1]=t.elevation/10+center*species[t.type].meshScale
+  }
+  return p
+}
+
 export function aimRay(g){
   const origin=[0,12,0]
+  // 高处目标可能越过地平线，不能再用射线和地面的交点表示视角。
+  if(g.layout){
+    const {yaw=0,pitch=Math.atan2(11,35)}=g
+    const r=Math.cos(pitch)
+    return {origin,dir:[r*Math.sin(yaw),-Math.sin(pitch),-r*Math.cos(yaw)]}
+  }
   const delta=worldPoint(g.x,g.y).map((v,i)=>v-origin[i])
   const length=Math.hypot(...delta)
   return {origin,dir:delta.map(v=>v/length)}

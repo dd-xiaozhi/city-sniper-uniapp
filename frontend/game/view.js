@@ -1,4 +1,4 @@
-import {species,levels,depth,focusRule,hasPatrol,reloadMs} from './model.js'
+import {species,levels,depth,aimY,focusRule,hasPatrol,reloadMs} from './model.js'
 import {brushes} from './art.js'
 
 const navy='#10243b', mint='#66f4c5', yellow='#ffcf42'
@@ -123,7 +123,7 @@ export function createView(c,h,top,bottom,stage){
     let clue=''
     if(g.hint>0||g.clue>0){
       const t=g.targets.find(t=>!t.down)
-      const [dx,dy]=stage?stage.offset(g,t):[(t.x-g.x)*depth(t.y)*g.zoom,(t.y-g.y)*g.zoom]
+      const [dx,dy]=stage?stage.offset(g,t):[(t.x-g.x)*depth(t.y)*g.zoom,(aimY(t)-g.y)*g.zoom]
       const a=Math.atan2(dy,dx)
       const d=Math.min(140,Math.hypot(dx,dy))
       if(g.hint&&d<140)ring(200+dx,mid+dy,(stage?24:30)*depth(t.y)*g.zoom,mint,3)
@@ -136,9 +136,9 @@ export function createView(c,h,top,bottom,stage){
       }
       tip=species[t.type].name+'  ·  '+(d<6?'已对准':'目标在'+(dx>4?'右':dx< -4?'左':'')+(dy>4?'下':dy< -4?'上':'')+'方')
       if(g.clue){
-        const place=t.y< -35?'商店街':t.y>105?'河畔步道':'主干道'
+        const place=t.place||(t.y< -35?'商店街':t.y>105?'河畔步道':'主干道')
         const detail=t.lamp?'留意黄色灯箱里的轮廓':t.radius?'留意缓慢移动的轮廓':'留意融入背景的轮廓'
-        clue=place+' · '+detail
+        clue=place+' · '+(t.place?'留意'+({curl:'蜷卧',rest:'伏低',sit:'蹲坐',walk:'移动',stand:'站立'}[t.stance])+'轮廓':detail)
       }
     }
     button('intel',66,b-74,92,42,navy)

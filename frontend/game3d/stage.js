@@ -1,5 +1,5 @@
 import {clamp} from '../game/model.js'
-import {aimRay,horizontalFov,project,trace3d,worldPoint} from './camera.js'
+import {aimRay,horizontalFov,project,trace3d,targetPoint} from './camera.js'
 import {createRenderer} from './renderer.js'
 import {scene} from './scene.js'
 
@@ -9,6 +9,11 @@ export function pan(g,dx,dy){
   const {dir:[x,y,z]}=aimRay(g)
   const step=Math.tan(horizontalFov/2)/(200*g.zoom)
   const pitch=Math.asin(-y)
+  if(g.layout){
+    g.yaw=clamp(Math.atan2(x,-z)-dx*step/Math.cos(pitch),-1.24,1.24)
+    g.pitch=clamp(pitch-dy*step,-.36,.9)
+    return
+  }
   const yaw=clamp(Math.atan2(x,-z)-dx*step/Math.cos(pitch),-1.12,1.12)
   const radius=110/Math.tan(clamp(pitch-dy*step,.09,.88))
   g.x=radius*Math.sin(yaw)
@@ -23,9 +28,9 @@ export function createStage(canvas){
     drag:pan,
     trace:g=>trace3d(g,scene(g)),
     offset(g,t){
-      const point=worldPoint(t.x,t.y)
+      const point=targetPoint(t)
       const {dir,origin}=aimRay(g)
-      if(dir.reduce((s,v,i)=>s+v*(point[i]-origin[i]),0)<=0)return [Math.sign(t.x-g.x)*400,0]
+      if(dir.reduce((s,v,i)=>s+v*(point[i]-origin[i]),0)<=0)return [Math.sign(-dir[2]*point[0]+dir[0]*point[2])*400,0]
       const aspect=canvas.width/canvas.height
       const [x,y]=project(g,point,aspect)
       return [200*x,-200*y/aspect]

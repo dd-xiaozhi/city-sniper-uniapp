@@ -16,7 +16,7 @@ for(const [typeId,s] of Object.entries(species)){
 export function pose(g,t){
   const s=species[t.type]
   if(!t.down){
-    const breath=t.lamp?0:Math.sin(g.patrolMs*2*Math.PI/s.idleMs)
+    const breath=t.lamp||t.support==='mural'?0:Math.sin(g.patrolMs*2*Math.PI/s.idleMs)
     return {height:1+breath*.042,fall:0}
   }
   const ms=880-g.flash
@@ -24,6 +24,11 @@ export function pose(g,t){
   return {height:1+.12*Math.sin(Math.PI*Math.min(1,ms/140)),fall:fall*fall}
 }
 export const depth=y=>1+y/345
+// 相位随走过的距离变化，转身后保持对角足交替着地。
+export const gait=t=>(t.x-t.origin)*t.dir*.35
+export const footY=t=>!t.support?16:t.stance==='rest'?13:t.stance==='curl'?11:18
+export const aimY=t=>t.support?t.y-(t.elevation+footY(t)*species[t.type].scale)*depth(t.y):t.y
+export const hitShape=t=>t.stance==='curl'?{head:[5,2,7,7],body:[-7,-1,10,9]}:species[t.type]
 export const covers = [[-183,117,65,32],[95,-58,62,24],[310,125,55,32],[-148,-59,61,17]]
 export const clamp = (v,l,h) => Math.min(h,Math.max(l,v))
 export const focusRule={duration:4000,speed:.2}
@@ -38,12 +43,12 @@ export function useFocus(g){
 }
 export function start(index=0,now=Date.now()) {
   const level=levels[index]
-  const offset=Math.floor(Math.random()*3)
+  const offset=level.layout?0:Math.floor(Math.random()*3)
   const targets=level.targets.map(([id,type,x,y,dir=1,options],i)=>{
     const stance=options?.radius?'walk':options?.lamp?'rest':['stand','rest','sit'][(i+offset)%3]
     return {id,type,x,y,dir,stance,origin:x,...species[type].initial,...options}
   })
-  return {index,targets,left:targets.length,phase:'play',ms:level.seconds*1000,last:now,
+  return {index,layout:level.layout,targets,left:targets.length,phase:'play',ms:level.seconds*1000,last:now,
     x:0,y:0,scope:false,zoom:1,shots:0,hits:0,heads:0,flash:0,notice:'',hint:0,scans:1,intel:1,clue:0,
     focusReady:true,focus:0,patrolMs:0,reload:0}
 }
@@ -88,19 +93,20 @@ export function tick(g,now) {
 }
 export function drag(g,dx,dy) {
   if(g.phase!=='play') return
-  g.x=clamp(g.x-dx/g.zoom,-355,355)
-  g.y=clamp(g.y-dy/g.zoom,-160,215)
+  const [left,right,top,bottom]=g.layout?.bounds||[-355,355,-160,215]
+  g.x=clamp(g.x-dx/g.zoom,left,right)
+  g.y=clamp(g.y-dy/g.zoom,top,bottom)
 }
 export function trace(g) {
-  if(covers.some(([x,y,w,h])=>g.x>=x&&g.x<=x+w&&g.y>=y&&g.y<=y+h)) return {msg:'被花箱挡住'}
+  if((g.layout?.covers||covers).some(([x,y,w,h])=>g.x>=x&&g.x<=x+w&&g.y>=y&&g.y<=y+h)) return {msg:'被花箱挡住'}
   for(const t of g.targets.slice().sort((a,b)=>b.y-a.y)){
     if(t.down) continue
     const s=species[t.type]
-    const x=(g.x-t.x)*t.dir/s.scale,y=(g.y-t.y)/s.scale/depth(t.y)
-    const localY=16+(y-16)/pose(g,t).height
+    const x=(g.x-t.x)*t.dir/s.scale,y=(g.y-aimY(t))/s.scale/depth(t.y)
+    const localY=footY(t)+(y-footY(t))/pose(g,t).height
     const inside=([cx,cy,rx,ry])=>((x-cx)/rx)**2+((localY-cy)/ry)**2<=1
-    const head=inside(s.head)
-    if(head||inside(s.body)) return {t,head,msg:(head?'爆头  ':'命中  ')+s.name}
+    const shape=hitShape(t),head=inside(shape.head)
+    if(head||inside(shape.body)) return {t,head,msg:(head?'爆头  ':'命中  ')+s.name}
   }
   return {msg:'未命中'}
 }
