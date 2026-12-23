@@ -10,7 +10,7 @@ export function targetPoint(t){
   const p=worldPoint(t.x,t.y)
   if(t.support){
     const center=t.stance==='curl'?.62:t.stance==='rest'?.77:1.01
-    p[1]=t.elevation/10+center*species[t.type].meshScale
+    p[1]=t.elevation/10+center*species[t.type].meshScale*t.size
   }
   return p
 }
@@ -54,6 +54,10 @@ export function project(g,[x,y,z],aspect){
 }
 
 function distance({origin,dir},box){
+  if(box.lean){
+    origin=[origin[0]-box.lean*(origin[1]-box.y),origin[1],origin[2]]
+    dir=[dir[0]-box.lean*dir[1],dir[1],dir[2]]
+  }
   // 还原渲染器对车体做的 z += slope * dx，保留射线参数供最近面比较。
   if(box.slope){
     origin=[origin[0],origin[1],origin[2]-box.slope*(origin[0]-box.x)]

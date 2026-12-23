@@ -5,7 +5,7 @@ export function addTarget(boxes,t,{height,fall}){
   const [x,y,z]=worldPoint(t.x,t.y)
   const lion=t.type==='lion',dog=t.type==='dog'
   const camo=!t.down&&t.blend>0
-  const size=species[t.type].meshScale
+  const size=species[t.type].meshScale*t.size
   const flat=t.support==='mural'||t.support==='lamp'
   const turned=t.support==='planter'
   let layer=0

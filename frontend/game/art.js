@@ -1,4 +1,5 @@
 import {species,covers,levels,depth,pose,aimY,footY,gait} from './model.js'
+import {marketProps} from './market.js'
 
 export function brushes(c) {
   function rect(x,y,w,h,color,r=0){
@@ -33,11 +34,11 @@ export function brushes(c) {
     c.fillText(str,x,y)
   }
   const ink='#302533'
-  function animal(type,x,y,dir=1,scale=1,blend=0,stride=0,stance='stand',lift=0){
+  function animal(type,x,y,dir=1,scale=1,blend=0,stride=0,stance='stand',lift=0,{shadeRed=0,glintScale=1.45}={}){
     // 所有部位直接叠在当前背景上，保留路面纹理和阴影。倍率不参与着色。
     const lion=type==='lion',cat=type==='leopard'
-    const dark='rgba(0,0,0,'+(1-blend)+')'
-    const glint='rgba(255,255,255,'+((1-blend)*1.45)+')'
+    const dark='rgba('+shadeRed+',0,0,'+(1-blend)+')'
+    const glint='rgba(255,255,255,'+((1-blend)*glintScale)+')'
     const k=species[type].scale
     const color=blend?dark:species[type].color
     const ink=blend?glint:'#302533'
@@ -419,6 +420,24 @@ export function brushes(c) {
       for(const x of [-45,42])dot(x,21,1,'#bbd1cf')
       c.restore()
     }
+    if(g.layout)for(const {x,y,part,pieces} of marketProps){
+      const k=depth(y),offset=(x-g.x)*k
+      if(Math.abs(offset)>200/g.zoom+50*k)continue
+      c.save()
+      c.translate(offset,y)
+      c.scale(k,k)
+      if(part==='person'&&y>0){
+        rect(-22,-4,44,8,pieces[0].color,2)
+        rect(-20,-3,40,6,pieces[1].color,1)
+      }
+      for(const {u,b,w,h,color,lean} of pieces){
+        if(lean){
+          const a=u-(w+lean)/2
+          poly(color,a,-b,a+w,-b,a+w+lean,-b-h,a+lean,-b-h)
+        }else rect(u-w/2,-b-h,w,h,color)
+      }
+      c.restore()
+    }
     const objects=g.targets.concat(g.traffic?.cars||[])
     for(const t of objects.sort((a,b)=>a.y-b.y)){
       if(t.down&&(!g.flash||t!==g.falling))continue
@@ -439,6 +458,7 @@ export function brushes(c) {
       const blend=t.down?0:t.blend||0
       c.save()
       c.translate(x,aimY(t))
+      c.scale(t.size,t.size)
       const {height,fall}=pose(g,t)
       const foot=footY(t)*k*species[t.type].scale
       c.translate(0,foot)
@@ -460,7 +480,7 @@ export function brushes(c) {
       }
       const walk=t.support==='street'&&!t.down
       const stride=t.radius&&!t.down?4*Math.sin(walk?gait(t):t.x/4):0
-      animal(t.type,0,0,t.dir,k,blend,stride,t.stance,walk?4*Math.cos(gait(t)):0)
+      animal(t.type,0,0,t.dir,k,blend,stride,t.stance,walk?4*Math.cos(gait(t)):0,t)
       c.restore()
     }
     for(const [x,y,w,h] of g.layout?.covers||covers){

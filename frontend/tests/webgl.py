@@ -110,7 +110,7 @@ with sync_playwright() as pw:
             }
             const bg=pixels(true),fg=pixels(false)
             // 把各部位边界投影到取样窗，检查两端的轮廓是否随倍率消失或显色。
-            const size=species[t.type].meshScale
+            const size=species[t.type].meshScale*t.size
             const edge=u=>200*t.dir*project(g,t.support==='planter'?[x,y,z-t.dir*u*size]:[x+t.dir*u*size,y,z],.5)[0]
             const tail=edge(-1.33),head=edge(.88)
             const regions=[[],[],[]]

@@ -1,12 +1,22 @@
-// 坐标同时用于平面和透视街区。远街、车道、河岸错开，给巡逻和长尾留出空间。
+// 健身者左手平托，掌面中心同时是小狮子的支撑点。
+const trainer={x:71,y:214,action:'balance',shirt:'#dc4942',pants:'#244462',palm:36}
 const market={
   bounds:[-490,490,-285,238],
   covers:[[-446,132,64,23],[145,152,64,23],[-257,193,64,23]],
   road:[[-900,61],[-494,61],[-396,27],[-263,27],[-170,61],[-90,54],[90,7],[170,0],[900,0]],
   branch:-62,
   front:-106,
-  lamps:[{x:-328,y:-16},{x:355,y:-65}],
-  trees:[[-475,-70],[-272,-53],[-146,-62],[187,-72],[446,-70],[-263,132],[392,114],[-109,204],[188,240]],
+  lamps:[{x:-328,y:-16,copy:'花开了'},{x:355,y:-65,copy:'刚出炉'}],
+  people:[
+    {x:-242,y:-40,action:'shop',shirt:'#73558f',pants:'#313957'},
+    {x:-213,y:-46,action:'carry',shirt:'#ffbe4c',pants:'#196568'},
+    {x:222,y:-67,action:'sip',shirt:'#258c87',pants:'#283b56'},
+    {x:251,y:-66,action:'shop',shirt:'#e56c47',pants:'#593650'},
+    {x:-46,y:198,action:'reach',shirt:'#119490',pants:'#2e4158'},
+    {x:4,y:210,action:'lift',shirt:'#f5aa31',pants:'#523c68'},
+    trainer
+  ],
+  trees:[[-475,-70],[-272,-53],[-146,-62],[187,-72],[482,-70],[-263,132],[392,114],[-109,204],[188,240]],
   // 中心、宽、高、外墙、招牌、店名。10 单位对应 WebGL 世界中的 1 米。
   shops:[
     [-622,170,162,'#7899aa','#24596b','NORTH'],
@@ -18,13 +28,13 @@ const market={
     [572,196,219,'#7795ad','#84384e','ATELIER']
   ],
   targets:[
-    ['T2-1','leopard',-328,-16,1,{support:'lamp',stance:'rest',lamp:true,blend:.97,elevation:14,place:'西街黄色灯箱'}],
-    ['T2-2','dog',250,108,1,{support:'street',stance:'walk',radius:48,period:12.5,elevation:0,place:'东街步道'}],
-    ['T2-3','lion',-201,-104,1,{support:'mural',stance:'curl',blend:.972,elevation:97,place:'花市墙绘'}],
-    ['T2-4','leopard',96,-96,-1,{support:'awning',stance:'rest',elevation:65,place:'钟楼遮阳篷'}],
-    ['T2-5','dog',-414,146,1,{support:'planter',stance:'sit',elevation:0,place:'西侧花箱后'}],
-    ['T2-6','lion',48,214,-1,{support:'plaza',stance:'stand',elevation:0,place:'近处广场'}],
-    ['T2-7','leopard',382,-117,-1,{support:'roof',stance:'rest',blend:.968,elevation:183,place:'金禾屋顶'}]
+    ['T2-1','leopard',-328,-16,1,{support:'lamp',stance:'rest',lamp:true,blend:.9765,glintScale:2.3,elevation:14,place:'西街黄色灯箱'}],
+    ['T2-2','dog',250,108,1,{support:'street',stance:'walk',blend:.969,radius:48,period:12.5,elevation:0,place:'东街步道'}],
+    ['T2-3','lion',-201,-104,1,{support:'mural',stance:'curl',blend:.9784,shadeRed:32,elevation:97,place:'花市墙绘'}],
+    ['T2-4','leopard',96,-96,-1,{support:'awning',stance:'rest',blend:.969,elevation:65,place:'钟楼遮阳篷'}],
+    ['T2-5','dog',-414,146,1,{support:'planter',stance:'sit',blend:.969,elevation:0,place:'西侧花箱后'}],
+    ['T2-6','lion',trainer.x-23,trainer.y,-1,{support:'plaza',carrier:'palm',stance:'stand',size:.32,blend:.968,elevation:trainer.palm,place:'广场健身者掌心'}],
+    ['T2-7','leopard',382,-117,-1,{support:'roof',stance:'rest',blend:.976,elevation:183,place:'金禾屋顶'}]
   ]
 }
 const spots=[

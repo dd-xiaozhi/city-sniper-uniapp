@@ -1,5 +1,6 @@
 import {levels,pose} from '../game/model.js'
 import {addTarget} from './animals.js'
+import {marketProps,lettering} from '../game/market.js'
 
 // 每个街区独立选择路面、石砖、步道、树冠和建筑外墙材质。
 const districts=[
@@ -75,7 +76,7 @@ function buildMarket({shops,front,road,branch,trees,lamps}){
       for(const shift of [-32,0,32])box(side*747,y+shift,60,4,19,67,glass)
     }
   }
-  for(const [i,[x,w,h,wall,trim]] of shops.entries()){
+  for(const [i,[x,w,h,wall,trim,name]] of shops.entries()){
     box(x,front-42,h/2,w,84,h,wall)
     box(x,front-42,h-2,w+3,87,4,cream)
     box(x-w*.32,front-48,h+9,32,31,18,glass)
@@ -103,7 +104,10 @@ function buildMarket({shops,front,road,branch,trees,lamps}){
       digits.forEach((row,r)=>[...row].forEach((bit,j)=>{
         if(bit==='1')box(x+(j-3)*3,front+5,84-r*3,3,2,3,cream)
       }))
-    }else for(let j=-3;j<=3;j++)box(x+j*12,front+5,78,7,2,j%2?6:12,cream)
+    }else{
+      const word=name.split('/').pop().replace(/ /g,'')
+      lettering(word,(u,b,w,h)=>box(x+u,front+5,78+b+h/2,w,1,h,cream))
+    }
     const span=w-6
     box(x,front+11,62,span,22,6,trim)
     for(let j=0;j<12;j++){
@@ -128,9 +132,15 @@ function buildMarket({shops,front,road,branch,trees,lamps}){
     }
   }
   for(const {x,y} of lamps){
-    box(x,y-3,23,86,5,39,glass)
-    box(x,y-.35,23,80,.5,33,gold)
+    box(x,y-4,23,86,5,39,glass)
+    box(x,y-1.5,23,80,.15,33,gold)
     for(const side of [-1,1])box(x+side*26,y-2,4,4,5,8,glass)
+  }
+  for(const {x,y,part,pieces} of marketProps){
+    for(const {u,b,w,h,color,d,z,lean} of pieces){
+      box(x+u,y+z,b+h/2,w,d,h,color,part)
+      if(lean)boxes[boxes.length-1].lean=lean/h
+    }
   }
   for(const [x,y] of [[-354,168],[165,175],[-217,216]]){
     box(x,y,6,56,10,12,'#b76041')

@@ -75,14 +75,17 @@ export function createView(c,h,top,bottom,stage){
       rect(122,mid-98,156,36,navy,12)
       label(g.notice,200,mid-80,18,hit?yellow:'#ff977c')
       if(!hit)return
+      c.save()
+      c.translate(200,mid)
+      c.scale(hit.size,hit.size)
       for(let i=0;i<4;i++){
         c.save()
-        c.translate(200,mid)
         c.rotate(Math.PI/4+i*Math.PI/2)
         rect(10,-3,15,6,navy)
         rect(11,-2,13,4,yellow)
         c.restore()
       }
+      c.restore()
     }
   }
   function hud(g){
@@ -126,7 +129,7 @@ export function createView(c,h,top,bottom,stage){
       const [dx,dy]=stage?stage.offset(g,t):[(t.x-g.x)*depth(t.y)*g.zoom,(aimY(t)-g.y)*g.zoom]
       const a=Math.atan2(dy,dx)
       const d=Math.min(140,Math.hypot(dx,dy))
-      if(g.hint&&d<140)ring(200+dx,mid+dy,(stage?24:30)*depth(t.y)*g.zoom,mint,3)
+      if(g.hint&&d<140)ring(200+dx,mid+dy,(stage?24:30)*depth(t.y)*g.zoom*t.size,mint,3)
       else if(g.hint){
         c.save()
         c.translate(200,mid)

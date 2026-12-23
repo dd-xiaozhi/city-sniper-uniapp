@@ -32,7 +32,7 @@ with sync_playwright() as pw:
               return ctx.getImageData(0,0,360,180).data
             }
             const bg=render(true),animal=render(false)
-            const k=z*depth(t.y)*species[t.type].scale
+            const k=z*depth(t.y)*species[t.type].scale*t.size
             const regions=[[],[],[]]
             for(let p=0;p<bg.length;p+=4){
               const x=((p/4)%360-180)*t.dir/k

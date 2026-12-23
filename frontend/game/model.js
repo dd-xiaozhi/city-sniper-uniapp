@@ -8,7 +8,7 @@ export const species = {
 }
 for(const [typeId,s] of Object.entries(species)){
   s.typeId=typeId
-  s.initial={down:false,radius:0,period:s.period,blend:.96}
+  s.initial={down:false,radius:0,period:s.period,blend:.96,size:1}
   const src='/static/sfx/'+typeId+'-'
   s.sounds={idle:src+'idle.mp3',hit:src+'hit.mp3',down:src+'down.mp3'}
 }
@@ -28,7 +28,8 @@ export const depth=y=>1+y/345
 // 相位随走过的距离变化，转身后保持对角足交替着地。
 export const gait=t=>(t.x-t.origin)*t.dir*.35
 export const footY=t=>!t.support?16:t.stance==='rest'?13:t.stance==='curl'?11:18
-export const aimY=t=>t.support?t.y-(t.elevation+footY(t)*species[t.type].scale)*depth(t.y):t.y
+export const targetScale=t=>species[t.type].scale*(t.size??1)
+export const aimY=t=>t.support?t.y-(t.elevation+footY(t)*targetScale(t))*depth(t.y):t.y
 export const hitShape=t=>t.stance==='curl'?{head:[5,2,7,7],body:[-7,-1,10,9]}:species[t.type]
 export const covers = [[-183,117,65,32],[95,-58,62,24],[310,125,55,32],[-148,-59,61,17]]
 export const clamp = (v,l,h) => Math.min(h,Math.max(l,v))
@@ -106,7 +107,8 @@ export function trace(g) {
     if(car&&car.y>t.y)break
     if(t.down) continue
     const s=species[t.type]
-    const x=(g.x-t.x)*t.dir/s.scale,y=(g.y-aimY(t))/s.scale/depth(t.y)
+    const scale=targetScale(t)
+    const x=(g.x-t.x)*t.dir/scale,y=(g.y-aimY(t))/scale/depth(t.y)
     const localY=footY(t)+(y-footY(t))/pose(g,t).height
     const inside=([cx,cy,rx,ry])=>((x-cx)/rx)**2+((localY-cy)/ry)**2<=1
     const shape=hitShape(t),head=inside(shape.head)

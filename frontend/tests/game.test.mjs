@@ -13,7 +13,7 @@ test('所有关卡实例 ID 唯一，镜内可达，身体与头部分开判定�
     assert.equal(g.zoom,2.6)
     for(const t of g.targets){
       tick(g,g.last+g.reload)
-      const {head,body}=hitShape(t),{scale}=species[t.type]
+      const {head,body}=hitShape(t),scale=species[t.type].scale*t.size
       const aimAt=([x,y])=>drag(g,(g.x-t.x-x*t.dir*scale)*g.zoom,(g.y-aimY(t)-y*scale*depth(t.y))*g.zoom)
       aimAt(body)
       assert.equal(trace(g).t,t)

@@ -128,7 +128,7 @@ export function createRenderer(canvas){
     point(1,-1,1,mist,0)
     point(1,1,1,sky,0)
     point(-1,1,1,sky,0)
-    function box({x,y,z,w,h,d,color,camo,tone,t,slope=0}){
+    function box({x,y,z,w,h,d,color,camo,tone,t,slope=0,lean=0}){
       if(count+24>bytes.length/16)flush()
       const rgb=camo?Math.round((11-tone*.57)*(1-t.blend)*25)*0x010101:parseInt(color.slice(1),16)
       for(const face of faces){
@@ -136,7 +136,8 @@ export function createRenderer(canvas){
         for(let j=0;j<4;j++){
           const k=face[j]
           const dx=(k&1?w:-w)/2
-          point(x+dx,y+(k&2?h:-h)/2,z+(k&4?d:-d)/2+slope*dx,rgb,light)
+          const dy=(k&2?h:-h)/2
+          point(x+dx+lean*dy,y+dy,z+(k&4?d:-d)/2+slope*dx,rgb,light)
         }
       }
     }
