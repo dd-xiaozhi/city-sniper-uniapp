@@ -54,6 +54,11 @@ export function project(g,[x,y,z],aspect){
 }
 
 function distance({origin,dir},box){
+  // 还原渲染器对车体做的 z += slope * dx，保留射线参数供最近面比较。
+  if(box.slope){
+    origin=[origin[0],origin[1],origin[2]-box.slope*(origin[0]-box.x)]
+    dir=[dir[0],dir[1],dir[2]-box.slope*dir[0]]
+  }
   const center=[box.x,box.y,box.z],size=[box.w,box.h,box.d]
   let enter=-Infinity,exit=Infinity
   for(let i=0;i<3;i++){
@@ -83,6 +88,7 @@ export function trace3d(g,boxes){
   }
   if(!hit)return {msg:'未命中'}
   const {t,part}=hit
+  if(part==='vehicle')return {msg:'被车辆挡住'}
   if(!t)return {msg:'被遮挡'}
   const head=part==='head'
   return {t,head,msg:(head?'爆头  ':'命中  ')+species[t.type].name}

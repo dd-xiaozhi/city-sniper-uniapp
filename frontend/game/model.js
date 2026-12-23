@@ -1,4 +1,5 @@
 import {levels} from "./levels.js"
+import {blocks,createTraffic,drive} from './traffic.js'
 export {levels}
 export const species = {
   lion: { meshScale:1.11, idleMs:3200, fallMs:560, period:12, name:'狮子', color:'#ffb434', scale:1.12, head:[14,-6,12,12], body:[-6,2,15,9] },
@@ -50,7 +51,7 @@ export function start(index=0,now=Date.now()) {
   })
   return {index,layout:level.layout,targets,left:targets.length,phase:'play',ms:level.seconds*1000,last:now,
     x:0,y:0,scope:false,zoom:1,shots:0,hits:0,heads:0,flash:0,notice:'',hint:0,scans:1,intel:1,clue:0,
-    focusReady:true,focus:0,patrolMs:0,reload:0}
+    focusReady:true,focus:0,patrolMs:0,reload:0,traffic:level.layout&&createTraffic(level.layout)}
 }
 // 仅由宿主确认完成的激励入口调用。保留本局的命中和关卡状态。
 export function revive(g){
@@ -74,6 +75,7 @@ export function tick(g,now) {
   if(g.phase!=='play') return
   // 仅减慢效果内的巡逻时间，跨过结束时刻的帧仍按剩余时长正常行走。
   const active=Math.min(dt,g.ms)
+  if(active&&g.traffic)drive(g.traffic,active)
   g.reload=Math.max(0,g.reload-active)
   const slow=Math.min(active,g.focus)
   g.patrolMs+=active-slow+slow*focusRule.speed
@@ -99,7 +101,9 @@ export function drag(g,dx,dy) {
 }
 export function trace(g) {
   if((g.layout?.covers||covers).some(([x,y,w,h])=>g.x>=x&&g.x<=x+w&&g.y>=y&&g.y<=y+h)) return {msg:'被花箱挡住'}
+  const car=g.traffic?.cars.find(c=>blocks(c,g.x,g.y,depth(c.y)))
   for(const t of g.targets.slice().sort((a,b)=>b.y-a.y)){
+    if(car&&car.y>t.y)break
     if(t.down) continue
     const s=species[t.type]
     const x=(g.x-t.x)*t.dir/s.scale,y=(g.y-aimY(t))/s.scale/depth(t.y)
@@ -108,7 +112,7 @@ export function trace(g) {
     const shape=hitShape(t),head=inside(shape.head)
     if(head||inside(shape.body)) return {t,head,msg:(head?'爆头  ':'命中  ')+s.name}
   }
-  return {msg:'未命中'}
+  return {msg:car?'被车辆挡住':'未命中'}
 }
 export function shoot(g,now,hitTest=trace) {
   tick(g,now)

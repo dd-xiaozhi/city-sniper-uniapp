@@ -37,7 +37,7 @@ export function mount(canvas,width,height,dpr,insets,ads,store,stage,sound,creat
     const expired=message && now>=until
     if(expired) message=''
     if(expired||celebration||reload!==g.reload||seconds!==Math.ceil(g.ms/1000)||zoom!==g.zoom||flash!==g.flash||
-      hint&&!g.hint||clue&&!g.clue||focus!==g.focus||idleFrame!==Math.floor(g.patrolMs/100)||g.phase==='play'&&hasPatrol(g))paint()
+      hint&&!g.hint||clue&&!g.clue||focus!==g.focus||idleFrame!==Math.floor(g.patrolMs/100)||g.phase==='play'&&(g.traffic||hasPatrol(g)))paint()
   }
   function enter(index){
     sound?.stop()

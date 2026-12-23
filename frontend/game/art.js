@@ -419,9 +419,23 @@ export function brushes(c) {
       for(const x of [-45,42])dot(x,21,1,'#bbd1cf')
       c.restore()
     }
-    for(const t of g.targets.slice().sort((a,b)=>a.y-b.y)){
+    const objects=g.targets.concat(g.traffic?.cars||[])
+    for(const t of objects.sort((a,b)=>a.y-b.y)){
       if(t.down&&(!g.flash||t!==g.falling))continue
       const k=depth(t.y),x=(t.x-g.x)*k
+      if(t.parts){
+        c.save()
+        c.translate(x,t.y)
+        c.scale(k,k)
+        c.transform(1,t.slope,0,1,0,0)
+        rect(-t.width/2,-3,t.width,5,'#16253665',2)
+        for(const [a,b,w,h,,color,round] of t.parts){
+          if(round)dot(a,-b-h/2,w/2,color)
+          else rect(a-w/2,-b-h,w,h,color)
+        }
+        c.restore()
+        continue
+      }
       const blend=t.down?0:t.blend||0
       c.save()
       c.translate(x,aimY(t))

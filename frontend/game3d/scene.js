@@ -17,6 +17,12 @@ export function scene(g){
     cachedLevel=level
   }
   const boxes=city.slice()
+  for(const car of g.traffic?.cars||[]){
+    for(const [x,b,w,h,d,color] of car.parts){
+      boxes.push({x:(car.x+x)/10,y:(b+h/2+1)/10,z:(car.y+x*car.slope)/10-35,
+        w:w/10,h:h/10,d:d/10,color,slope:car.slope,part:'vehicle'})
+    }
+  }
   for(const t of g.targets){
     if(t.down&&!(g.falling===t&&g.flash))continue
     addTarget(boxes,t,pose(g,t))
@@ -55,12 +61,15 @@ function buildMarket({shops,front,road,branch,trees,lamps}){
   }
   // 横向转到街区尽头仍可看到街墙，主路两侧留出通车口。
   for(const side of [-1,1]){
+    // 两侧临街铺面遮住道路尽头的进出点。
+    box(side*700,187,54,490,120,108,'#bc876d')
+    box(side*700,187,109,496,124,4,cream)
     for(let j=0;j<8;j++){
       const y=280-j*106,h=130+42*(j%3)
       box(side*1010,y,h/2,88,99,h,'#8b93a5')
       for(const shift of [-31,0,31])box(side*965,y+shift,h/2,3,18,h-30,'#b6c5c7')
     }
-    for(const y of [-225,-93,200,320]){
+    for(const y of [-225,-93,320]){
       box(side*788,y,53,80,112,106,'#bc876d')
       box(side*788,y,106,85,116,5,cream)
       for(const shift of [-32,0,32])box(side*747,y+shift,60,4,19,67,glass)

@@ -76,7 +76,9 @@ test('第二关野狗四足交替抬落，暂停不换步',()=>{
   assert.deepEqual(feet(),frozen)
 })
 
-test('十关巡逻路径采样，城市几何不挡住目标中心',()=>{
+test('十关巡逻路径采样，城市几何不挡住目标中心',ctx=>{
+  // 用低顶小车检查静态视线，高车挡枪和恢复由 traffic.test.mjs 验证。
+  ctx.mock.method(Math,'random',()=>0)
   for(const index of levels.keys()){
     const g=start(index,0)
     for(let ms=0;ms<15000;ms+=250){
