@@ -64,7 +64,7 @@ export function drive(flow,dt){
       pending.push({dir,kind,color,speed,enter,lane:dir>0?21:-26,...body(kind,color,dir)})
       if(dir===first)at+=1850+Math.random()*250
     }
-    flow.next+=6000+Math.random()*1000
+    flow.next+=8000+Math.random()*1000
   }
   for(let i=pending.length-1;i>=0;i--){
     if(pending[i].enter<=flow.ms)flow.cars.push(...pending.splice(i,1))

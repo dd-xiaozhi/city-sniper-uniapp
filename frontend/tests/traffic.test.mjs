@@ -56,8 +56,34 @@ test('60 秒双向车流沿商街折弯、错时过支路，边缘离场后补�
     assert.ok(route.at(-1).enter>40000)
     for(const key of ['kind','color','speed'])assert.ok(new Set(route.map(c=>c[key])).size>1,key)
     assert.ok(new Set(route.slice(1).map((c,i)=>Math.round(c.enter-route[i].enter))).size>1)
+    const entered=route.filter(c=>c.enter>=0).length
+    assert.ok(entered<9,`方向 ${dir} 新进 ${entered} 辆，原为 9 辆`)
   }
 })
+
+// 与 8eaff8a 同种子、同采样时刻比较灯箱中心的视线。
+for(const [entry,total,peak] of [['Canvas',2025,700],['WebGL',8350,900]]){
+  test(entry+' 60 秒内灯箱累计遮挡减少，单次最长不增加',t=>{
+    const g=replay(t),lamp=g.targets[0]
+    g.x=lamp.x
+    g.y=aimY(lamp)
+    aim3d(g,lamp)
+    let blocked=0,run=0,longest=0
+    for(let ms=0;ms<60000;ms+=25){
+      tick(g,ms)
+      const hit=entry==='Canvas'?trace(g):trace3d(g,scene(g))
+      if(hit.t===lamp)run=0
+      else{
+        assert.equal(hit.msg,'被车辆挡住')
+        blocked+=25
+        run+=25
+        longest=Math.max(longest,run)
+      }
+    }
+    assert.ok(blocked<total,`累计遮挡 ${blocked} ms，原为 ${total} ms`)
+    assert.ok(longest<=peak,`最长遮挡 ${longest} ms，原为 ${peak} ms`)
+  })
+}
 
 test('暂停冻结，凝时不拖慢车流，重绘和射线不重新抽签',t=>{
   const g=replay(t)
