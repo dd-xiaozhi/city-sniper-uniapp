@@ -1,0 +1,12 @@
+schema: spec-driven
+context: |
+  城市狙击使用中文。遵守 AGENTS.md，只通过 Orca 协作，禁止自动发版。
+  openspec/specs/ 描述 928ad0d 已交付行为。S03 的唯一任务表是
+  openspec/changes/migrate-cocos/tasks.md，由总控维护。
+  保留 frontend/ 原版与旧档用于回归。新工程在 creator/，Go demo 只读。
+  S01 未交付设计和 S02 后端提案不属于当前实现。仓库链接用相对路径。
+rules:
+  specs:
+    - 用可观测的 WHEN/THEN 场景写验收条件，区分原版基线与变更新增能力。
+  tasks:
+    - 按负责人、前置条件和验证证据拆分任务。源码、构建、模拟器、真机结论分别记录，未验证标待验。

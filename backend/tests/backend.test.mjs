@@ -77,3 +77,20 @@ test('Go 内嵌关卡与源配置逐字段一致',async()=>{
   const json=await readFile(new URL('../levels.json',import.meta.url),'utf8')
   assert.deepEqual(JSON.parse(json),catalog)
 })
+
+test('迁移基线 928ad0d：十关顺序和计分参数不能随源配置与导出同步漂移',()=>{
+  const expected=[
+    ['晴湾街区',3,90,0.65,50],
+    ['灯下踪影',7,107,0.67,80],
+    ['港湾巡猎',8,119,0.6900000000000001,100],
+    ['暮色追踪',9,131,0.71,125],
+    ['犬群穿行',10,143,0.73,150],
+    ['港口迷踪',11,155,0.75,170],
+    ['午夜巡逻',12,167,0.77,190],
+    ['斑影街巷',13,179,0.79,210],
+    ['码头警报',14,191,0.81,230],
+    ['终夜守望',15,203,0.8300000000000001,260]
+  ]
+  assert.deepEqual(catalog,expected.map(([name,count,par,accuracy,reward],index)=>
+    ({index,name,seconds:300,count,par,accuracy,reward})))
+})

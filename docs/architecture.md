@@ -1,6 +1,44 @@
-# 城市狙击 · 后端架构
+# 城市狙击 · 游戏与后端架构
 
-[返回仓库说明](../README.md)
+[仓库说明](../README.md) · [S03 唯一任务表](../openspec/changes/migrate-cocos/tasks.md) · [构建、验收与回退](cocos-migration.md)
+
+## R03 搜寻、角色与配乐
+
+[分层搜寻与激励规则](../openspec/changes/deepen-hunts-and-gate-tools/specs/hunt-progression/spec.md)以本轮变更为准。下文历史提案中的免费工具及续命补充次数不再适用。小游戏通过[平台适配器](../creator/assets/scripts/ads.js)处理广告，按[平台配置说明](platform-ads.md)生成隔离副本。计次、暂停和奖励归[控制器](../creator/assets/scripts/game/controller.js)管理。
+
+[连续线稿](../creator/assets/scripts/game/actor.js)共用头身位置与动作节拍。H5 原版直接绘制，三维在[角色曲面](../creator/assets/scripts/game3d/animals.js)上使用动态图集。头身判定与装饰动作分离。关卡索引选择[音乐声道](../creator/assets/scripts/audio.js)的循环曲目，开枪、叫声与落地音效使用独立声道。
+
+## R02 三维场景与本机服务
+
+[Gin 路由](../backend/http.go)处理旧查询和本地玩家、备份请求。[业务层](../backend/service.go)验证数据及计分，[GORM 存储层](../backend/store.go)在 SQLite 事务中写入进度与回执，兼容 R01 表结构。服务仅绑定回环地址。客户端不主动写入此库。
+
+[关卡](../creator/assets/scripts/game/levels.js)定义空间落点。[局内模型](../creator/assets/scripts/game/model.js)按变体决定姿态、物种与支撑面。三维渲染使用实体材质和深度测试，热成像只改变活体目标的颜色。相机和射线共享世界坐标与倾斜曲面。保留二维离线入口供 H5 使用。详见[场景需求](../openspec/changes/diversify-urban-habitats/specs/urban-habitats/spec.md)。
+
+## R01 首页与 M01 小游戏仅三维
+
+[首页](../creator/assets/scripts/home.js)绘制在 HUD 画布上，背景以每秒 12 帧循环播放 6 秒动物错拍群舞。每页 4 列 3 行，共 6 张图集。进入关卡后释放首页图片。主页和关卡共用同一像素倍率上限。微信、抖音通过[广告适配](../creator/assets/scripts/ads.js)访问宿主 SDK，未配置的广告位不会发起展示。[本机 SQLite](backend-contract.md)与客户端离线分档独立，云端方案见[选型](storage-options.md)。
+
+[本轮设计](../openspec/changes/use-3d-only-in-minigames/design.md)仅覆盖下文 S03 的小游戏模式策略。[验收场景](../openspec/changes/use-3d-only-in-minigames/specs/minigame-3d/spec.md)按宿主区分。
+
+- **微信、抖音小游戏**　从首页开始后创建 WebGL 三维场景，保留 HUD 层和射线命中。调用 `mount` 时省略 `switchMode`，绘制和触控都不提供模式切换。暂停底行由选关独占，原切换触区也进入选关。三维初始化失败时显示含“三维”的提示，不创建二维游戏会话。
+- **存档隔离**　小游戏启动、重进、重试、选关和恢复均沿用 `creator.webgl.city-sniper.v1`。不读写、删除或合并 `creator.canvas.city-sniper.v1`，也不改旧工程存档。
+- **H5**　保留默认原版、暂停页选关与双向模式切换，两个模式独立读写各自进度。三维不可用时可以保留原版。关卡、声音和计分规则不变。
+
+## S03 · 新旧工程边界
+
+迁移依据为 [OpenSpec 设计](../openspec/changes/migrate-cocos/design.md)和[增量场景](../openspec/changes/migrate-cocos/specs/cocos-game/spec.md)。目标为一个 Cocos Creator 3.8.8 工程运行十关双模式。下表描述设计分工，实际构建和宿主运行待对应负责人验证。
+
+| 边界 | 输入、职责与约束 |
+|---|---|
+| [旧版 frontend](../frontend/README.md) | 冻结于 `928ad0d`。保留 uni-app、Canvas 2D、WebGL 1、两个入口、音源、测试、旧小程序配置与本地存档。旧微信小程序的三维回退不作为新微信小游戏双模式验收 |
+| [新工程 creator](../creator/) | [Main.scene](../creator/assets/Main.scene) 通过 [CityGame.ts](../creator/assets/scripts/CityGame.ts) 接入显示、输入、帧调度、音频、存储与生命周期。新包携带自己的逻辑和资源，不能加载旧网页或依赖本机预览、Go 服务 |
+| [玩法与渲染](../openspec/specs/gameplay/spec.md) | 共享关卡和局内时间。原版保持平移、视差与头身判定，三维保持透视、深度、遮挡及最近射线。离屏绘制上传纹理为设计首选，需逐端验证可用性、带宽和坐标对齐 |
+| [状态](../openspec/specs/local-progress/spec.md)与[广告](../openspec/specs/incentives/spec.md) | 新存储按新工程和模式独立命名，不能复用或回写旧键。无登录、无存档迁移、真实广告关闭。切后台冻结局内时钟和输入，切模式或销毁时清理监听、音频及图形资源 |
+| [Go 演示](../openspec/specs/go-demo/spec.md) | [关卡目录和 HTTP 契约](backend-contract.md)维持只读。开发期交叉核对原始关卡、内嵌七字段、公开四字段和胜局样本。游戏通关不向 demo 写数据 |
+
+**数据方向**　开发期由旧关卡及音源对照新工程内的独立资源，验证 ID、物种、姿态、数值和授权。运行时由宿主输入驱动局内状态，绘制与命中使用同一帧，结果只写当前模式的新档。Go 继续从旧关卡导出的目录编译，不能反推场景。普通胜局时限仍为 300 秒，客户端模拟续命后的额外 60 秒不改变 Go 契约。
+
+**范围差异**　S01 只有第二关具备完整商街、七只实体环境色目标、掌心藏点和动态车流。另九关沿用原布局，未落地的多街区设计、难度测量目标与全关扩展见[旧计划](plans/2026-12-22-city-hunt.md)。S02 以下保留原提案，不随 S03 启用。两款小游戏和 H5 分别验收，禁止自动发布。
 
 ## S02 抖音广告与按用户存档
 
@@ -129,17 +167,17 @@ flowchart LR
 2. **再接广告与对局。** 前端并行验证抖音宿主能力与广告位，后端准备权益去重和续命规则。真实广告测试单独使用测试身份、专用广告位和真机。只有可信完成和对局验证都成立，才计入持久奖励。
 3. **按能力回退。** 广告和云同步分别配置开关。异常时停止新申请或同步，保留处理中记录、已确认回执、待同步进度和旧存档，回到离线玩法。恢复后按原账号、入口和操作号对账，过期局内权益作废。先验证新旧存档可读，再考虑移除旧字段。验收清单见[产品规格](specs/S02-douyin-progress.md)。
 
-## 当前边界
+## 旧版与 Go 演示的现行边界
 
 | 位置 | 实际职责 | 迁移处理 |
 |---|---|---|
 | frontend/game、frontend/game3d、frontend/pages、frontend/platform | uni-app 客户端，两种渲染入口，共享关卡、计分、控制器。宿主负责输入、存储和广告 | 保持离线可玩，不依赖服务端在线 |
 | [frontend/server.mjs](../frontend/server.mjs) | Node 回环静态预览，8080 源码、8081 编译后 H5 | 根目录运行 `node frontend/server.mjs`，预览已编译的 H5 时追加 `--h5` |
-| backend/main.go、backend/levels.go、backend/service.go | Go HTTP 只读服务、可信结算、内存回执 | Node 对照版仅供 backend/tests 中的测试与回退 |
+| backend/main.go、backend/http.go、backend/service.go、backend/store.go | Gin 回环路由、业务校验、GORM 事务和 SQLite 存储 | Node 对照版仅覆盖旧只读接口 |
 | frontend/tests/*.py | Python Playwright 浏览器测试 | 保留。当前项目内未发现 Python 业务服务 |
 | output/douyin、frontend/unpackage | 本地测试副本和编译输出 | 不在生成文件内开发业务，不打包对话或进度文档 |
 
-## 当前结构
+## 旧版客户端与本机 Go 服务结构
 
 ```mermaid
 flowchart TB
@@ -156,19 +194,23 @@ flowchart TB
   Levels --> Score
   Score --> Store["进度和回执 · 一次原子操作"]
   Read --> Store
-  Store --> Memory["当前目标 · 单进程内存"]
+  Store --> Memory["SQLite · 持久进度和回执"]
+  HTTP --> Backup["本机备份 · 独立令牌与模式"]
+  Backup --> Memory
   Store -.未来替换.-> DB["共享事务数据库 · 尚未部署"]
   classDef client fill:#12344b,stroke:#65caf0,color:#f4fbff
   classDef service fill:#173c37,stroke:#5ee0b1,color:#f1fff9
   classDef future fill:#403459,stroke:#ceadff,color:#fbf7ff
   class User,Client,Local,Ads,Catalog client
-  class Export,Levels,Test,HTTP,Read,Trusted,Score,Store,Memory service
+  class Export,Levels,Test,HTTP,Read,Trusted,Score,Store,Memory,Backup service
   class DB future
 ```
 
-使用 Go 单进程与标准库。内存存储和结算位于同一文件。在仓库根目录运行 `node backend/scripts/export-levels.mjs`，从现有关卡导出只包含名称、时间、目标数和计分参数的 `backend/levels.json`，测试比较十关并检查过期数据。Go 运行时无需调用 Node。不得手工维护两份关卡表。
+Go 运行时通过 Gin 提供接口，GORM 使用纯 Go SQLite 驱动。保留既有数据库、表结构和回执。关卡目录仍由基线导出并编入服务，运行时无需 Node。验证导出使用[隔离复核步骤](backend-contract.md#隔离复核导出)。
 
-## G1 至 G4 兼容标准
+## G1 至 G4 旧接口兼容标准
+
+以下限定于旧路径。新增的本机玩家和备份接口见[契约](backend-contract.md)。
 
 | 请求 | 预期 |
 |---|---|
@@ -182,11 +224,11 @@ JSON 使用 UTF-8，Cache-Control 为 no-store。旧实现精确匹配 req.url�
 
 可信结算输入为玩家、局号、关卡下标、用时毫秒和射击次数。拒绝空标识、越界、未解锁、超时、负时间及射击次数少于目标数的胜局。数值边界对照 frontend/game/progress.js，每次通关一星，用时达标和命中率达标各加一星，金币为关卡基础值加每星 25。只更新最佳星和最高解锁，末关不越界。客户端声称的奖励无效。
 
-在同一临界区检查玩家与局号、比较统计、更新进度、存储回执。同玩家同局同参数重试返回原回执，不再加金币。统计冲突拒绝。不同玩家互不影响。返回进度的 best 必须独立复制。测试覆盖并发重复请求和修改返回值后的数据隔离。
+在同一数据库事务中检查玩家与局号、比较统计、更新进度、存储回执。同玩家同局同参数重试返回原回执，不再加金币。统计冲突拒绝。不同玩家互不影响。返回进度的 best 必须独立复制。测试覆盖并发重复请求和修改返回值后的数据隔离。
 
 ## 切换与将来扩容
 
-Go 已接管 8091。[测试、启动及回退](../backend/README.md) 使用独立的本地入口。当前内存重启会丢失进度和幂等记录，不可据此承诺线上存档。
+Go 使用回环端口 8091。[测试、启动及回退](../backend/README.md)使用独立的本地入口。重启时从原 SQLite 文件恢复，迁移前应停服备份。客户端仍然离线优先。
 
 未来可水平扩展无状态 API 实例。共享数据库在同一事务内锁定玩家、更新进度和保存唯一的玩家与局号回执。关卡版本绑定对局，真实写入需身份和对局验证。广告奖励另需可信完成回执及事件去重。以上为设计，尚无生产数据库、负载均衡、容量数据或云部署。
 

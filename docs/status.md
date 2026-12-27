@@ -1,10 +1,26 @@
-# 城市狙击 · 迭代状态
+# 城市狙击 · 当前入口与历史记录
+
+## S03 · Cocos 全量迁移
+
+**[唯一任务表](../openspec/changes/migrate-cocos/tasks.md)** 由总控维护。以 `928ad0d` 已交付的十关双模式为基线，新增 `creator/`，保留 `frontend/` 整套回归工程和旧档。构建与平台结果以任务表和对应证据为准。无账号本地测试，不上传、不自动发版。
+
+[提案](../openspec/changes/migrate-cocos/proposal.md) · [技术设计](../openspec/changes/migrate-cocos/design.md) · [迁移验收](../openspec/changes/migrate-cocos/specs/cocos-game/spec.md) · [运行、测试与回退](cocos-migration.md) · [Orca 分工](../AGENTS.md)
+
+| 范围 | 查阅依据 |
+|---|---|
+| 当前基线 | [十关玩法](../openspec/specs/gameplay/spec.md)、[本地进度](../openspec/specs/local-progress/spec.md)、[激励](../openspec/specs/incentives/spec.md)、[Go 只读服务](../openspec/specs/go-demo/spec.md) |
+| S01 未落地 | 另九关独立街区重做、全十关统一实体伪装和动态车流、搜索面积与真人难度定稿均未交付。旧草稿不并入 S03 |
+| S02 暂不实现 | 登录、账号隔离、云存档、跨设备同步、可信发奖与广告开通仍为[设计提案](specs/S02-douyin-progress.md) |
+
+以下原编号、分工、日期和结论仅供追溯，均不代表 S03 进度。历史 D02 是样关评审，S03 D02 是文档与规格。
+
+## 历史交付背景
 
 **S01 第二关「灯下踪影」已使用不透明的环境色伪装。其他九关沿用原版。** 2026-12-24 · [协作规则](../AGENTS.md) · [需求 1.4](specs/S01-city-hunt.md) · [开发方案 1.4](plans/2026-12-22-city-hunt.md)
 
 游戏基线 [1b7a13e](https://github.com/dd-xiaozhi/city-sniper-uniapp/commit/1b7a13eb17bde36c9dc32e98ee4c247714669f0f)，规格基线 `2a38137`。按第二关样关先行的顺序执行，样关评审后再扩展其他九关。
 
-## S02 抖音广告与按用户存档
+## S02 抖音广告与按用户存档（历史提案）
 
 用户要求游戏开发期间并行启动后端工作，先写入[架构文档](architecture.md)。优先抖音，后续再扩展平台。
 
@@ -17,7 +33,7 @@
 
 2026-12-24 总控和后端完成设计核查，已补充旧档归属、冲突重试、临时权益与可信奖励隔离、广告重复回调和续命的计时边界。先交身份与个人存档，再交广告权益与对局验证。抖音应用类型、广告位及服务端可核验能力待确认。
 
-## S01 任务表
+## S01 历史任务快照
 
 | 编号 | 负责 | 对应需求 | 前置条件 | 交付与通过依据 | 状态 |
 |---|---|---|---|---|---|

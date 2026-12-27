@@ -1,7 +1,11 @@
 $ErrorActionPreference = "Stop"
-$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\output"))
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\output\r02\backend"))
 $env:GOTOOLCHAIN = 'local'
 $env:GOPROXY = 'off'
+if ($args[0] -eq 'mod' -and $args[1] -eq 'download') {
+    $env:GOPROXY = 'https://proxy.golang.org'
+    $env:GOSUMDB = 'sum.golang.org'
+}
 $env:GOENV = 'off'
 $env:GOWORK = 'off'
 $env:GOCACHE = Join-Path $root 'go-cache'
